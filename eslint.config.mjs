@@ -23,8 +23,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['*.js'],
-    languageOptions: { globals: globals.node, sourceType: 'commonjs' },
+    files: ['*.js', 'ci/**/*.mjs'],
+    languageOptions: { globals: globals.node },
   },
   {
     // Los bloques describe de Jest agrupan casos, no son funciones de negocio
