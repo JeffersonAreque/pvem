@@ -12,19 +12,24 @@
     "lint": "eslint .",
     "formato": "prettier --check .",
     "tipos": "tsc -p tsconfig.eslint.json",
-    "test": "jest",
-    "test:cobertura": "jest --coverage"
+    "test": "jest --runInBand",
+    "test:cobertura": "jest --runInBand --coverage",
+    "migrar": "tsx src/scripts/migrar.ts",
+    "sembrar": "tsx src/scripts/sembrar.ts"
   },
   "license": "UNLICENSED",
   "type": "commonjs",
   "dependencies": {
     "dotenv": "^18.0.10",
-    "fastify": "^5.12.10"
+    "fastify": "^5.12.10",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",

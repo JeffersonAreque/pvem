@@ -7,7 +7,7 @@ module.exports = {
   transformIgnorePatterns: ['/node_modules/(?!cookie/)'],
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
-  collectCoverageFrom: ['src/**/*.ts', '!src/servidor.ts'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/servidor.ts', '!src/scripts/**'],
   coverageReporters: ['text-summary', 'lcov', 'json-summary'],
   // CE-QA-02: en v0.1.0 solo aplica el 70 % global; los umbrales de 85 %
   // para src/modulos/reserva y src/modulos/pago se agregan en v0.2.0.

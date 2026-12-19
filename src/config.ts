@@ -8,7 +8,7 @@ export interface Configuracion {
   secretoSesion: string;
 }
 
-function leerVariable(nombre: string, valorPorDefecto?: string): string {
+export function leerVariable(nombre: string, valorPorDefecto?: string): string {
   const valor = process.env[nombre] ?? valorPorDefecto;
   if (valor === undefined || valor === '') {
     throw new Error(`Falta la variable de entorno ${nombre}`);

@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pvem
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pvem}
+      POSTGRES_DB: pvem
+    # 5433 en el host para no chocar con un PostgreSQL instalado localmente
+    ports:
+      - '5433:5432'
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-bd-pruebas.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pvem -d pvem']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      PUERTO: 3000
+      NODE_ENV: production
+      DATABASE_URL: postgres://pvem:${POSTGRES_PASSWORD:-pvem}@postgres:5432/pvem
+      REDIS_URL: redis://redis:6379/0
+      SECRETO_SESION: ${SECRETO_SESION:?defina SECRETO_SESION en .env}
+      SEMILLA_CLAVE_ADMINISTRADOR: ${SEMILLA_CLAVE_ADMINISTRADOR:?defina la clave en .env}
+      SEMILLA_CLAVE_COMPRADOR: ${SEMILLA_CLAVE_COMPRADOR:?defina la clave en .env}
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/v1/salud']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  datos_postgres:
