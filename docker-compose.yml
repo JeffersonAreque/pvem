@@ -5,9 +5,9 @@ services:
       POSTGRES_USER: pvem
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pvem}
       POSTGRES_DB: pvem
-    # 5433 en el host para no chocar con un PostgreSQL instalado localmente
+    # Solo en la interfaz local; 5433 para no chocar con un PostgreSQL instalado
     ports:
-      - '5433:5432'
+      - '127.0.0.1:5433:5432'
     volumes:
       - datos_postgres:/var/lib/postgresql/data
       - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-bd-pruebas.sql:ro
@@ -20,7 +20,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - '6379:6379'
+      - '127.0.0.1:6379:6379'
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
