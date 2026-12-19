@@ -42,7 +42,8 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Solo indica si existe el secreto; el token se entrega unicamente al paso de Sonar
+      HAY_SONAR: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -74,9 +75,11 @@ jobs:
 
       - name: Analisis con SonarQube Cloud
         id: sonar
-        if: env.SONAR_TOKEN != ''
+        if: env.HAY_SONAR == 'true'
         continue-on-error: true
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
             -Dsonar.organization=${{ vars.SONAR_ORGANIZACION }}
