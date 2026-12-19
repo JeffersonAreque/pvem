@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+reportes/
+test-results/
+playwright-report/
+.env
+CLAUDE.md
+.claude/
