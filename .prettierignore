@@ -1,0 +1,5 @@
+dist/
+coverage/
+reportes/
+node_modules/
+docs/
