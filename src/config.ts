@@ -1,0 +1,27 @@
+import 'dotenv/config';
+
+export interface Configuracion {
+  puerto: number;
+  entorno: string;
+  databaseUrl: string;
+  redisUrl: string;
+  secretoSesion: string;
+}
+
+export function leerVariable(nombre: string, valorPorDefecto?: string): string {
+  const valor = process.env[nombre] ?? valorPorDefecto;
+  if (valor === undefined || valor === '') {
+    throw new Error(`Falta la variable de entorno ${nombre}`);
+  }
+  return valor;
+}
+
+export function cargarConfiguracion(): Configuracion {
+  return {
+    puerto: Number(leerVariable('PUERTO', '3000')),
+    entorno: leerVariable('NODE_ENV', 'development'),
+    databaseUrl: leerVariable('DATABASE_URL'),
+    redisUrl: leerVariable('REDIS_URL'),
+    secretoSesion: leerVariable('SECRETO_SESION'),
+  };
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+reportes
+tests
+docs
+.git
+.github
+.env
+CLAUDE.md
+.claude
