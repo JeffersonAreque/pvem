@@ -15,11 +15,15 @@
     "test": "jest --runInBand",
     "test:cobertura": "jest --runInBand --coverage",
     "migrar": "tsx src/scripts/migrar.ts",
-    "sembrar": "tsx src/scripts/sembrar.ts"
+    "sembrar": "tsx src/scripts/sembrar.ts",
+    "e2e": "playwright test"
   },
   "license": "UNLICENSED",
   "type": "commonjs",
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.10.0",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
     "ioredis": "^6.2.0",
@@ -27,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",

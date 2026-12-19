@@ -1,10 +1,23 @@
 /** @type {import('jest').Config} */
 module.exports = {
+  // En las pruebas se compila a CommonJS clasico: convierte los import() dinamicos
+  // de algunas dependencias de Fastify en require(), que Jest si puede resolver
   transform: {
-    '^.+\\.[tj]s$': ['ts-jest', { tsconfig: { allowJs: true, isolatedModules: true } }],
+    '^.+\\.[tj]s$': [
+      'ts-jest',
+      {
+        tsconfig: {
+          allowJs: true,
+          isolatedModules: true,
+          module: 'commonjs',
+          moduleResolution: 'node10',
+          ignoreDeprecations: '6.0',
+        },
+      },
+    ],
   },
-  // cookie@2 (dependencia de Fastify) solo se publica como ESM
-  transformIgnorePatterns: ['/node_modules/(?!cookie/)'],
+  // Dependencias de Fastify que se publican como ESM o usan import() dinamico
+  transformIgnorePatterns: ['/node_modules/(?!(cookie|content-disposition|@fastify/cookie)/)'],
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
   collectCoverageFrom: ['src/**/*.ts', '!src/servidor.ts', '!src/scripts/**'],

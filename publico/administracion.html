@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Administración | PVEM</title>
+    <link rel="stylesheet" href="/css/estilos.css" />
+  </head>
+  <body>
+    <header class="encabezado">
+      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
+      <nav class="sesion" id="sesion"></nav>
+    </header>
+    <main>
+      <div id="panel" class="oculto">
+        <h1>Administración</h1>
+        <p class="subtitulo">Configura eventos, aforos y zonas, y controla su publicación.</p>
+        <p id="mensaje" class="oculto" role="status"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Evento</th>
+              <th>Recinto</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="eventos"></tbody>
+        </table>
+        <section>
+          <h2>Nuevo evento</h2>
+          <form class="formulario ancho" id="nuevo-evento">
+            <label>Nombre<input name="nombre" required minlength="2" maxlength="150" /></label>
+            <label>Recinto<input name="recinto" required minlength="2" maxlength="150" /></label>
+            <label>Ciudad<input name="ciudad" required minlength="2" maxlength="80" /></label>
+            <label>Fecha y hora<input type="datetime-local" name="fechaEvento" required /></label>
+            <label
+              >Máximo de butacas por comprador<input
+                type="number"
+                name="maxButacasComprador"
+                min="1"
+                max="10"
+                value="4"
+                required
+            /></label>
+            <label
+              >Filas por zona<input
+                type="number"
+                name="cantidadFilas"
+                min="1"
+                max="26"
+                value="10"
+                required
+            /></label>
+            <label
+              >Butacas por fila<input
+                type="number"
+                name="butacasPorFila"
+                min="1"
+                max="50"
+                value="20"
+                required
+            /></label>
+            <label
+              >Precio Occidente (S/)<input type="number" name="precioOccidente" min="1" step="0.01"
+            /></label>
+            <label
+              >Precio Oriente (S/)<input type="number" name="precioOriente" min="1" step="0.01"
+            /></label>
+            <label
+              >Precio Norte (S/)<input type="number" name="precioNorte" min="1" step="0.01"
+            /></label>
+            <label
+              >Precio Sur (S/)<input type="number" name="precioSur" min="1" step="0.01"
+            /></label>
+            <div><button class="boton" type="submit">Crear evento en borrador</button></div>
+          </form>
+        </section>
+      </div>
+    </main>
+    <script src="/js/comun.js"></script>
+    <script src="/js/administracion.js"></script>
+  </body>
+</html>

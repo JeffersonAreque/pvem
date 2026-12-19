@@ -13,6 +13,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=construccion /app/dist ./dist
 COPY migraciones ./migraciones
+COPY publico ./publico
 USER node
 EXPOSE 3000
 CMD ["sh", "-c", "node dist/scripts/migrar.js && node dist/servidor.js"]

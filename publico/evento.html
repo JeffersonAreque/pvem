@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evento | PVEM</title>
+    <link rel="stylesheet" href="/css/estilos.css" />
+  </head>
+  <body>
+    <header class="encabezado">
+      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
+      <nav class="sesion" id="sesion"></nav>
+    </header>
+    <main>
+      <p><a href="/">&larr; Volver a los eventos</a></p>
+      <h1 id="nombre">Cargando evento…</h1>
+      <p class="subtitulo" id="detalle"></p>
+      <p id="mensaje" class="oculto" role="status"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Zona</th>
+            <th>Precio</th>
+            <th>Butacas disponibles</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="zonas"></tbody>
+      </table>
+      <section>
+        <h2 id="titulo-mapa"></h2>
+        <div class="mapa oculto" id="mapa"></div>
+        <p class="aviso">
+          La reserva de butacas se habilita en la siguiente versión de la plataforma.
+        </p>
+      </section>
+    </main>
+    <script src="/js/comun.js"></script>
+    <script src="/js/evento.js"></script>
+  </body>
+</html>
