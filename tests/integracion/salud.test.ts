@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type Redis from 'ioredis';
 import type { Pool } from 'pg';
-import { construirApp } from '../../src/app';
-import { crearPoolPruebas, crearRedisPruebas } from '../ayudantes/entorno';
+
+import { crearAppPruebas, crearPoolPruebas, crearRedisPruebas } from '../ayudantes/entorno';
 
 describe('GET /api/v1/salud', () => {
   let pool: Pool;
@@ -19,7 +19,7 @@ describe('GET /api/v1/salud', () => {
   });
 
   it('responde ok cuando PostgreSQL y Redis estan disponibles', async () => {
-    const app: FastifyInstance = await construirApp({ bd: pool, redis });
+    const app: FastifyInstance = await crearAppPruebas(pool, redis);
     const respuesta = await app.inject({ method: 'GET', url: '/api/v1/salud' });
     await app.close();
     expect(respuesta.statusCode).toBe(200);
@@ -28,7 +28,7 @@ describe('GET /api/v1/salud', () => {
 
   it('responde 503 si la base de datos no responde', async () => {
     const bdCaida = { query: () => Promise.reject(new Error('sin conexion')) } as unknown as Pool;
-    const app = await construirApp({ bd: bdCaida, redis });
+    const app = await crearAppPruebas(bdCaida, redis);
     const respuesta = await app.inject({ method: 'GET', url: '/api/v1/salud' });
     await app.close();
     expect(respuesta.statusCode).toBe(503);

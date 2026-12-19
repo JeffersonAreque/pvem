@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ingresar | PVEM</title>
+    <link rel="stylesheet" href="/css/estilos.css" />
+  </head>
+  <body>
+    <header class="encabezado">
+      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
+      <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
+    </header>
+    <main>
+      <h1>Ingresar</h1>
+      <p class="subtitulo">Accede con tu correo y clave.</p>
+      <p id="mensaje" class="oculto" role="status"></p>
+      <form class="formulario" id="formulario">
+        <label>Correo<input type="email" name="correo" autocomplete="username" required /></label>
+        <label
+          >Clave<input type="password" name="clave" autocomplete="current-password" required
+        /></label>
+        <button class="boton" type="submit">Ingresar</button>
+      </form>
+    </main>
+    <script src="/js/comun.js"></script>
+    <script src="/js/ingresar.js"></script>
+  </body>
+</html>
