@@ -50,6 +50,7 @@ fuera del prototipo.
 - v0.4.0 corrige los hallazgos de SonarQube Cloud: el orden explícito de las migraciones
   (DEF-2026-0001), los errores de carga que las páginas no mostraban (DEF-2026-0002 a 0004)
   y un encabezado vacío.
+- v1.0.0 es la versión final: los tres jobs del pipeline cumplen todos sus criterios.
 
 ## Requisitos
 
