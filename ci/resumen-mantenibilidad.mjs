@@ -21,20 +21,18 @@ function filaPruebas() {
   return ['CE-QA-01', 'Pruebas unitarias e integración (100 % aprobadas)', valor, estado];
 }
 
-function filaCobertura() {
-  if (!cobertura)
-    return ['CE-QA-02', `Cobertura de ramas global ≥ ${UMBRAL_RAMAS} %`, '-', NO_CUMPLE];
-  const ramas = cobertura.total.branches.pct;
-  const estado = ramas >= UMBRAL_RAMAS ? CUMPLE : NO_CUMPLE;
-  return ['CE-QA-02', `Cobertura de ramas global ≥ ${UMBRAL_RAMAS} %`, `${ramas} %`, estado];
+const CRITICOS = ['reserva', 'pago'];
+
+function esCritico(archivo) {
+  return CRITICOS.some((modulo) => archivo.includes(`/src/modulos/${modulo}/`));
 }
 
-// Agrega la cobertura de ramas de todos los archivos de un modulo
-function ramasDeModulo(modulo) {
+// Agrega la cobertura de ramas de los archivos que cumplen la condicion
+function ramasDonde(condicion) {
   let cubiertas = 0;
   let total = 0;
   for (const [archivo, medidas] of Object.entries(cobertura ?? {})) {
-    if (archivo.replaceAll('\\', '/').includes(`/src/modulos/${modulo}/`)) {
+    if (archivo !== 'total' && condicion(archivo.replaceAll('\\', '/'))) {
       cubiertas += medidas.branches.covered;
       total += medidas.branches.total;
     }
@@ -42,9 +40,20 @@ function ramasDeModulo(modulo) {
   return total === 0 ? null : (100 * cubiertas) / total;
 }
 
+// CE-QA-02 pide 70 % en el resto del codigo: es lo que evalua el umbral global de Jest,
+// que no cuenta los archivos con umbral propio
+function filaCobertura() {
+  const verificacion = `Cobertura de ramas ≥ ${UMBRAL_RAMAS} % en el resto (sin reserva ni pago)`;
+  const ramas = ramasDonde((archivo) => !esCritico(archivo));
+  if (ramas === null) return ['CE-QA-02', verificacion, 'Sin datos de cobertura', NO_CUMPLE];
+  const estado = ramas >= UMBRAL_RAMAS ? CUMPLE : NO_CUMPLE;
+  const total = cobertura.total.branches.pct;
+  return ['CE-QA-02', verificacion, `${ramas.toFixed(2)} % (total ${total} %)`, estado];
+}
+
 function filaCritico(modulo) {
   const verificacion = `Cobertura de ramas ≥ ${UMBRAL_CRITICOS} % en src/modulos/${modulo}`;
-  const ramas = ramasDeModulo(modulo);
+  const ramas = ramasDonde((archivo) => archivo.includes(`/src/modulos/${modulo}/`));
   if (ramas === null) return ['CE-QA-02', verificacion, 'Sin datos de cobertura', NO_CUMPLE];
   const estado = ramas >= UMBRAL_CRITICOS ? CUMPLE : NO_CUMPLE;
   return ['CE-QA-02', verificacion, `${ramas.toFixed(2)} %`, estado];
@@ -69,8 +78,7 @@ publicarResumen(
     ],
     filaPruebas(),
     filaCobertura(),
-    filaCritico('reserva'),
-    filaCritico('pago'),
+    ...CRITICOS.map(filaCritico),
     filaSonar(),
     [
       'E2E',

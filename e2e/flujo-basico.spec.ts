@@ -98,3 +98,21 @@ test('el inicio de sesion vuelve a la pagina del sitio desde la que se llego', a
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page).toHaveURL(/\/entradas\.html$/);
 });
+
+test('DEF-2026-0002: el panel de administracion avisa si no puede cargar los eventos', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/administracion/eventos', (ruta) =>
+    ruta.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Servicio no disponible' }),
+    }),
+  );
+  await page.goto('/ingresar.html');
+  await page.getByLabel('Correo').fill('admin@pvem.pe');
+  await page.getByLabel('Clave').fill(CLAVE_ADMINISTRADOR);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page).toHaveURL(/administracion\.html$/);
+  await expect(page.locator('#mensaje')).toHaveText('Servicio no disponible');
+});
