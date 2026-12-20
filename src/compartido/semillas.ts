@@ -82,6 +82,24 @@ async function insertarUsuarios(pool: Pool, claves: ClavesSemilla): Promise<void
   }
 }
 
+// Compradores para las pruebas de carga (TC_RES_001 y carga de apertura): carga0001@pvem.pe ...
+// Comparten clave, asi que el hash se calcula una sola vez. Idempotente.
+export async function sembrarCompradoresCarga(
+  pool: Pool,
+  clave: string,
+  cantidad: number,
+): Promise<number> {
+  const { rowCount } = await pool.query(
+    `INSERT INTO usuarios (correo, nombre, hash_clave, rol)
+     SELECT format('carga%s@pvem.pe', lpad(n::text, 4, '0')),
+       format('Comprador de carga %s', n), $1, 'comprador'
+     FROM generate_series(1, $2::int) AS n
+     ON CONFLICT (correo) DO NOTHING`,
+    [await generarHashClave(clave), cantidad],
+  );
+  return rowCount ?? 0;
+}
+
 // Idempotente: se puede ejecutar varias veces sin duplicar datos
 export async function sembrarDatos(pool: Pool, claves: ClavesSemilla): Promise<number> {
   await insertarUsuarios(pool, claves);

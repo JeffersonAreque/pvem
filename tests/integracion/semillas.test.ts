@@ -1,6 +1,10 @@
 import type { Pool } from 'pg';
 import { verificarClave } from '../../src/compartido/contrasena';
-import { EVENTOS_EJEMPLO, sembrarDatos } from '../../src/compartido/semillas';
+import {
+  EVENTOS_EJEMPLO,
+  sembrarCompradoresCarga,
+  sembrarDatos,
+} from '../../src/compartido/semillas';
 import { crearPoolPruebas, reiniciarBaseDatos } from '../ayudantes/entorno';
 
 const CLAVES = { administrador: 'clave-admin-prueba', comprador: 'clave-comprador-prueba' };
@@ -44,5 +48,14 @@ describe('sembrarDatos', () => {
     expect(rows[0].rol).toBe('administrador');
     expect(rows[0].hash_clave).not.toContain(CLAVES.administrador);
     await expect(verificarClave(CLAVES.administrador, rows[0].hash_clave)).resolves.toBe(true);
+  });
+
+  it('crea los compradores de carga una sola vez y con la clave indicada', async () => {
+    await expect(sembrarCompradoresCarga(pool, 'clave-carga', 3)).resolves.toBe(3);
+    await expect(sembrarCompradoresCarga(pool, 'clave-carga', 3)).resolves.toBe(0);
+    const { rows } = await pool.query<{ hash_clave: string }>(
+      `SELECT hash_clave FROM usuarios WHERE correo = 'carga0003@pvem.pe' AND rol = 'comprador'`,
+    );
+    await expect(verificarClave('clave-carga', rows[0].hash_clave)).resolves.toBe(true);
   });
 });

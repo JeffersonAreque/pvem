@@ -16,7 +16,11 @@ function formatearFecha(texto) {
 async function pedir(url, opciones = {}) {
   const respuesta = await fetch(url, {
     ...opciones,
-    headers: { 'Content-Type': 'application/json', ...(opciones.headers || {}) },
+    // Fastify rechaza un cuerpo JSON vacio: la cabecera va solo si hay cuerpo
+    headers: {
+      ...(opciones.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(opciones.headers || {}),
+    },
   });
   if (respuesta.status === 204) return null;
   const cuerpo = await respuesta.json().catch(() => ({}));
@@ -47,11 +51,12 @@ async function pintarSesion() {
   try {
     const { usuario } = await pedir('/api/v1/sesiones/actual');
     zona.append(crear('span', '', usuario.nombre));
-    if (usuario.rol === 'administrador') {
-      const enlace = crear('a', '', 'Administración');
-      enlace.href = '/administracion.html';
-      zona.append(enlace);
-    }
+    const enlace =
+      usuario.rol === 'administrador'
+        ? crear('a', '', 'Administración')
+        : crear('a', '', 'Mis entradas');
+    enlace.href = usuario.rol === 'administrador' ? '/administracion.html' : '/entradas.html';
+    zona.append(enlace);
     const salir = crear('a', '', 'Salir');
     salir.href = '#';
     salir.addEventListener('click', async (evento) => {

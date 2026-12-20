@@ -2,6 +2,7 @@
 
 const parametros = new URLSearchParams(window.location.search);
 const eventoId = parametros.get('id');
+let zonaActual = null;
 
 function pintarMapa(butacas) {
   const mapa = document.getElementById('mapa');
@@ -14,9 +15,7 @@ function pintarMapa(butacas) {
     const contenedor = crear('div', 'fila');
     contenedor.append(crear('strong', '', fila));
     for (const butaca of lista) {
-      const celda = crear('span', 'butaca', String(butaca.numero));
-      celda.title = `Butaca ${butaca.codigo}: ${butaca.estado}`;
-      contenedor.append(celda);
+      contenedor.append(celdaButaca(butaca));
     }
     return contenedor;
   });
@@ -25,9 +24,16 @@ function pintarMapa(butacas) {
 }
 
 async function verZona(zona) {
+  zonaActual = zona;
   document.getElementById('titulo-mapa').textContent = `Zona ${zona.nombre}`;
   const butacas = await pedir(`/api/v1/eventos/${eventoId}/zonas/${zona.id}/butacas`);
   pintarMapa(butacas);
+  document.getElementById('leyenda').classList.remove('oculto');
+}
+
+// Vuelve a pintar la zona abierta despues de reservar
+function refrescarZona() {
+  return zonaActual ? verZona(zonaActual) : Promise.resolve();
 }
 
 function filaZona(zona) {
@@ -40,7 +46,11 @@ function filaZona(zona) {
   const accion = crear('td');
   const boton = crear('button', 'boton secundario', 'Ver butacas');
   boton.type = 'button';
-  boton.addEventListener('click', () => verZona(zona));
+  boton.addEventListener('click', () => {
+    verZona(zona).catch((error) =>
+      mostrarMensaje(document.getElementById('mensaje'), error.message, 'error'),
+    );
+  });
   accion.append(boton);
   fila.append(accion);
   return fila;

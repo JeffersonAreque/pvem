@@ -1,33 +1,44 @@
-import { CUMPLE, leerJson, NO_CUMPLE, NO_EJECUTADO, publicarResumen } from './resumen.mjs';
+import { CUMPLE, leerJson, NO_CUMPLE, publicarResumen } from './resumen.mjs';
 
 const UMBRAL_P95_MS = 300;
 const UMBRAL_ERROR = 0.001;
-const k6 = leerJson('reportes/k6/k6-catalogo.json');
+const concurrencia = leerJson('reportes/k6/k6-tc-res-001.json');
+const apertura = leerJson('reportes/k6/k6-carga-apertura.json');
 
-function filasCatalogo() {
-  if (!k6) {
-    return [
-      [
-        'RNF-01 / RNF-02',
-        'Carga provisional del catálogo (100 VU)',
-        'Sin reporte de k6',
-        NO_CUMPLE,
-      ],
-    ];
+function contador(reporte, nombre) {
+  return reporte.metrics[nombre]?.count ?? 0;
+}
+
+function filaConcurrencia() {
+  const verificacion = 'TC_RES_001: 1 000 solicitudes simultáneas por la butaca B-12 de Occidente';
+  if (!concurrencia) return ['RNF-03', verificacion, 'Sin reporte de k6', NO_CUMPLE];
+  const exitosas = contador(concurrencia, 'reservas_exitosas');
+  const rechazadas = contador(concurrencia, 'reservas_rechazadas');
+  const errores = contador(concurrencia, 'errores_servidor');
+  const valor = `${exitosas} exitosas, ${rechazadas} rechazos, ${errores} errores de servidor`;
+  const cumple = exitosas === 1 && rechazadas === 999 && errores === 0;
+  return ['RNF-03', verificacion, valor, cumple ? CUMPLE : NO_CUMPLE];
+}
+
+function filasApertura() {
+  const titulo = 'Carga de apertura (100 VU, 30 s)';
+  if (!apertura) {
+    return [['RNF-01 / RNF-02', titulo, 'Sin reporte de k6', NO_CUMPLE]];
   }
-  const p95 = k6.metrics.http_req_duration['p(95)'];
-  const error = k6.metrics.http_req_failed.value;
-  const solicitudes = k6.metrics.http_reqs.count;
+  const p95 = apertura.metrics['http_req_duration{nombre:reserva}']['p(95)'];
+  const fallidas = apertura.metrics['http_req_failed{fase:carga}'];
+  const error = fallidas.value;
+  const solicitudes = fallidas.passes + fallidas.fails;
   return [
     [
       'RNF-02',
-      `GET /api/v1/eventos, 100 VU: p95 ≤ ${UMBRAL_P95_MS} ms`,
+      `${titulo}: p95 de la reserva ≤ ${UMBRAL_P95_MS} ms`,
       `${p95.toFixed(2)} ms`,
       p95 <= UMBRAL_P95_MS ? CUMPLE : NO_CUMPLE,
     ],
     [
       'RNF-01',
-      'GET /api/v1/eventos, 100 VU: tasa de error < 0,1 %',
+      `${titulo}: tasa de error de servidor < 0,1 %`,
       `${(error * 100).toFixed(3)} % de ${solicitudes} solicitudes`,
       error < UMBRAL_ERROR ? CUMPLE : NO_CUMPLE,
     ],
@@ -36,20 +47,10 @@ function filasCatalogo() {
 
 publicarResumen(
   'Eficiencia de desempeño',
+  [filaConcurrencia(), ...filasApertura()],
   [
-    ...filasCatalogo(),
-    [
-      'RNF-03',
-      'TC_RES_001: 1 000 solicitudes simultáneas por la butaca B-12 de Occidente',
-      'La reserva llega en v0.2.0',
-      NO_EJECUTADO,
-    ],
-    [
-      'RNF-01 / RNF-02',
-      'Carga de apertura sobre la reserva (100 VU)',
-      'La reserva llega en v0.2.0',
-      NO_EJECUTADO,
-    ],
+    'Carga escalada al prototipo según la recomendación 2 del SQP.',
+    'En la carga de apertura cada comprador consulta el evento y reserva una butaca al azar;' +
+      ' un rechazo 409 (butaca tomada o máximo alcanzado) es una respuesta válida, no un error.',
   ],
-  ['Carga escalada al prototipo según la recomendación 2 del SQP.'],
 );

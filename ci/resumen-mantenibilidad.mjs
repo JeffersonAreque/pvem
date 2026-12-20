@@ -8,6 +8,7 @@ import {
 } from './resumen.mjs';
 
 const UMBRAL_RAMAS = 70;
+const UMBRAL_CRITICOS = 85;
 const jest = leerJson('reportes/jest.json');
 const cobertura = leerJson('coverage/coverage-summary.json');
 const pasos = process.env;
@@ -26,6 +27,27 @@ function filaCobertura() {
   const ramas = cobertura.total.branches.pct;
   const estado = ramas >= UMBRAL_RAMAS ? CUMPLE : NO_CUMPLE;
   return ['CE-QA-02', `Cobertura de ramas global ≥ ${UMBRAL_RAMAS} %`, `${ramas} %`, estado];
+}
+
+// Agrega la cobertura de ramas de todos los archivos de un modulo
+function ramasDeModulo(modulo) {
+  let cubiertas = 0;
+  let total = 0;
+  for (const [archivo, medidas] of Object.entries(cobertura ?? {})) {
+    if (archivo.replaceAll('\\', '/').includes(`/src/modulos/${modulo}/`)) {
+      cubiertas += medidas.branches.covered;
+      total += medidas.branches.total;
+    }
+  }
+  return total === 0 ? null : (100 * cubiertas) / total;
+}
+
+function filaCritico(modulo) {
+  const verificacion = `Cobertura de ramas ≥ ${UMBRAL_CRITICOS} % en src/modulos/${modulo}`;
+  const ramas = ramasDeModulo(modulo);
+  if (ramas === null) return ['CE-QA-02', verificacion, 'Sin datos de cobertura', NO_CUMPLE];
+  const estado = ramas >= UMBRAL_CRITICOS ? CUMPLE : NO_CUMPLE;
+  return ['CE-QA-02', verificacion, `${ramas.toFixed(2)} %`, estado];
 }
 
 function filaSonar() {
@@ -47,17 +69,13 @@ publicarResumen(
     ],
     filaPruebas(),
     filaCobertura(),
-    [
-      'CE-QA-02',
-      'Cobertura de ramas ≥ 85 % en reserva y pago',
-      'Los módulos llegan en v0.2.0',
-      NO_EJECUTADO,
-    ],
+    filaCritico('reserva'),
+    filaCritico('pago'),
     filaSonar(),
     [
       'E2E',
       'Flujo básico con Playwright',
-      'catálogo e inicio de sesión',
+      'catálogo, inicio de sesión y compra hasta la entrada',
       estadoPaso(pasos.PASO_E2E),
     ],
   ],

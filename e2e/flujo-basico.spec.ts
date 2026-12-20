@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const CLAVE_ADMINISTRADOR =
   process.env.SEMILLA_CLAVE_ADMINISTRADOR ?? 'cambiar-clave-administrador';
+const CLAVE_COMPRADOR = process.env.SEMILLA_CLAVE_COMPRADOR ?? 'cambiar-clave-comprador';
 
 test('el comprador ve los eventos y las butacas de la zona Occidente', async ({ page }) => {
   await page.goto('/');
@@ -33,4 +34,37 @@ test('una clave incorrecta muestra un mensaje de error', async ({ page }) => {
   await page.getByLabel('Clave').fill('clave-incorrecta');
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByRole('status')).toHaveText('Correo o clave incorrectos');
+});
+
+test('el comprador compra una entrada desde la sala de espera hasta el codigo QR', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const tarjeta = page.locator('article', { hasText: 'Final de la Liga Nacional de Voleibol' });
+  await tarjeta.getByRole('link', { name: 'Ver zonas y butacas' }).click();
+
+  // Sin sesion, la sala de espera pide ingresar y vuelve al evento
+  await page.getByRole('button', { name: 'Entrar a la venta' }).click();
+  await page.getByLabel('Correo').fill('comprador@pvem.pe');
+  await page.getByLabel('Clave').fill(CLAVE_COMPRADOR);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page).toHaveURL(/evento\.html\?id=/);
+  await page.getByRole('button', { name: 'Entrar a la venta' }).click();
+  await expect(page.locator('#estado-cola')).toContainText('Es tu turno');
+
+  await page.getByRole('row', { name: /Sur/ }).getByRole('button', { name: 'Ver butacas' }).click();
+  await page.locator('#mapa button.butaca:not([disabled])').first().click();
+  await expect(page.locator('#mis-reservas')).toBeVisible();
+  await page.getByRole('link', { name: 'Ir a pagar' }).click();
+
+  await expect(page.locator('#total')).toContainText('S/ 45.00');
+  await page.getByLabel('Número de tarjeta').fill('4111 1111 1111 1111');
+  await page.getByLabel('Vencimiento (MM/AA)').fill('12/29');
+  await page.getByLabel('CVV').fill('123');
+  await page.getByRole('button', { name: 'Pagar' }).click();
+
+  await expect(page).toHaveURL(/entradas\.html$/, { timeout: 30000 });
+  await expect(
+    page.getByRole('img', { name: /Código QR de la entrada Sur/ }).first(),
+  ).toBeVisible();
 });
