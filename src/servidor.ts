@@ -19,6 +19,7 @@ async function iniciar(): Promise<void> {
     redis,
     secretoSesion: config.secretoSesion,
     cupoSalaEspera: config.cupoSalaEspera,
+    confiarProxy: config.confiarProxy,
     procesador: crearClienteProcesador(config.urlProcesador),
     publicador: crearPublicadorKafka(productor),
   });

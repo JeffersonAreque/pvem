@@ -38,13 +38,6 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U pvem -d pvem_pruebas"
           --health-interval 5s --health-timeout 3s --health-retries 10
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s --health-timeout 3s --health-retries 10
       # Configuracion por defecto de la imagen: un nodo KRaft anunciado en localhost:9092
       kafka:
         image: apache/kafka:4.1.1
@@ -56,17 +49,29 @@ jobs:
     env:
       # Solo indica si existe el secreto; el token se entrega unicamente al paso de Sonar
       HAY_SONAR: ${{ secrets.SONAR_TOKEN != '' }}
+      # Clave de un Redis efimero del job; no protege datos reales
+      REDIS_CLAVE: clave-redis-ci-0001
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - run: npm ci
+
+      # Los service containers no aceptan argumentos de arranque; Redis exige clave (requirepass)
+      - name: Redis con clave
+        run: |
+          docker run -d --name redis -p 6379:6379 redis:7-alpine \
+            redis-server --requirepass "$REDIS_CLAVE"
+          for _ in $(seq 1 30); do
+            REDISCLI_AUTH="$REDIS_CLAVE" docker exec -e REDISCLI_AUTH redis redis-cli ping | grep -q PONG && break
+            sleep 1
+          done
 
       - name: Lint y formato
         id: lint
@@ -104,7 +109,7 @@ jobs:
         env:
           PGPASSWORD: pvem
           DATABASE_URL: postgres://pvem:pvem@localhost:5433/pvem
-          REDIS_URL: redis://localhost:6379/2
+          REDIS_URL: redis://:${{ env.REDIS_CLAVE }}@localhost:6379/2
           KAFKA_BROKERS: localhost:9092
           URL_PROCESADOR: http://localhost:4000
           SECRETO_SESION: secreto-de-ci-solo-para-el-flujo-e2e-0001
@@ -132,7 +137,7 @@ jobs:
 
       - name: Guardar reportes
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: reportes-mantenibilidad
           path: |
@@ -145,9 +150,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -199,7 +204,7 @@ jobs:
 
       - name: Guardar reportes
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: reportes-seguridad
           path: reportes/
@@ -210,9 +215,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -253,7 +258,7 @@ jobs:
 
       - name: Guardar reportes
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: reportes-rendimiento
           path: reportes/

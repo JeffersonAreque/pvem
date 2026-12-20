@@ -50,7 +50,10 @@ async function esperarConfirmacion(pagoId) {
 async function pagar(datos) {
   const respuesta = await fetch('/api/v1/pagos', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': clavePago() },
+    headers: await cabecerasSeguras('POST', {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': clavePago(),
+    }),
     body: JSON.stringify({
       eventoId: eventoPago,
       tarjeta: {

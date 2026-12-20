@@ -24,20 +24,29 @@ configurable y un modo "caído". La plataforma solo guarda su token y los últim
 dígitos, nunca el número de tarjeta (RNF-16). Tarjeta de prueba aprobada:
 4111 1111 1111 1111; las que terminan en 0002 se rechazan por fondos insuficientes.
 
+### Seguridad
+
+- Cabeceras CSP, X-Frame-Options y X-Content-Type-Options en todas las respuestas.
+- Cookies HttpOnly y SameSite estricto; con `NODE_ENV=production` también Secure.
+- Protección CSRF de doble envío: el navegador pide un token en `/api/v1/csrf` y lo manda en
+  la cabecera `X-CSRF-Token` de cada solicitud que modifica datos.
+- La reserva exige el turno firmado de la sala de espera, del mismo comprador y evento
+  (RNF-11); un acceso sin turno responde 403 y queda registrado.
+- La sala de espera limita a 30 solicitudes por minuto e IP. Con `CONFIAR_PROXY=true` la IP
+  se toma de `X-Forwarded-For`, como detrás del WAF de preproducción.
+- Redis exige clave (`REDIS_CLAVE`).
+
 El WAF y el reCAPTCHA de la sala de espera son infraestructura de preproducción y quedan
 fuera del prototipo.
 
-### Defectos conocidos
+### Historia de defectos
 
-Se dejan a propósito para que el pipeline los detecte, como plantea el SQP:
-
-- La reserva no exige el turno de la sala de espera (RNF-11); lo detecta TC_SEG_001.
-  Se corrige en v0.3.0 junto con los hallazgos de ZAP.
-
-Corregido en v0.2.1: DEF-2026-0007, varias reservas para la misma butaca con solicitudes
-simultáneas (TC_RES_001). La reserva usa ahora la operación atómica `SET NX EX` de la
-sección 4.4 del SQP y expira a los 10 minutos (RNF-10); el máximo de butacas por comprador
-tampoco se puede superar con solicitudes en paralelo.
+- v0.2.1 corrige DEF-2026-0007: varias reservas para la misma butaca con solicitudes
+  simultáneas (TC_RES_001). La reserva usa la operación atómica `SET NX EX` de la sección
+  4.4 del SQP y expira a los 10 minutos (RNF-10); el máximo de butacas por comprador
+  tampoco se puede superar con solicitudes en paralelo.
+- v0.3.0 corrige los hallazgos de ZAP (cabeceras), exige el turno (TC_SEG_001) y cierra una
+  redirección abierta en el inicio de sesión (DEF-2026-0008).
 
 ## Requisitos
 

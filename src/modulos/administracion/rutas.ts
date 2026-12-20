@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { ErrorAplicacion } from '../../compartido/errores';
+import { opcionesCookie } from '../../compartido/seguridad';
 import { listarEventos, obtenerEvento } from '../catalogo/repositorio';
 import { requerirRol, tokenDeSolicitud, usuarioDeSolicitud } from './autenticacion';
 import { CUERPO_CAMBIOS_EVENTO, CUERPO_EVENTO, CUERPO_SESION, PARAMS_EVENTO } from './esquemas';
@@ -15,12 +16,7 @@ interface ParamsEvento {
   eventoId: string;
 }
 
-const OPCIONES_COOKIE = {
-  path: '/',
-  httpOnly: true,
-  signed: true,
-  maxAge: DURACION_SESION_SEG,
-};
+const OPCIONES_COOKIE = { ...opcionesCookie(), maxAge: DURACION_SESION_SEG };
 
 function rutaIniciarSesion(app: FastifyInstance): void {
   app.post<{ Body: CuerpoSesion }>(
@@ -49,7 +45,7 @@ function rutasSesionActual(app: FastifyInstance): void {
     if (token !== null) {
       await cerrarSesion(app.redis, token);
     }
-    return respuesta.clearCookie(COOKIE_SESION, { path: '/' }).code(204).send();
+    return respuesta.clearCookie(COOKIE_SESION, opcionesCookie()).code(204).send();
   });
 }
 

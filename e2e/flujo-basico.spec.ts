@@ -68,3 +68,22 @@ test('el comprador compra una entrada desde la sala de espera hasta el codigo QR
     page.getByRole('img', { name: /Código QR de la entrada Sur/ }).first(),
   ).toBeVisible();
 });
+
+// DEF-2026-0008: el navegador convierte "/\" en "//", asi que la ruta parece local y no lo es
+for (const volver of ['/\\ejemplo.org/', '//ejemplo.org/', 'https://ejemplo.org/']) {
+  test(`el inicio de sesion no redirige fuera del sitio con volver=${volver}`, async ({ page }) => {
+    await page.goto(`/ingresar.html?volver=${encodeURIComponent(volver)}`);
+    await page.getByLabel('Correo').fill('comprador@pvem.pe');
+    await page.getByLabel('Clave').fill(CLAVE_COMPRADOR);
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+    await expect(page).toHaveURL('/');
+  });
+}
+
+test('el inicio de sesion vuelve a la pagina del sitio desde la que se llego', async ({ page }) => {
+  await page.goto(`/ingresar.html?volver=${encodeURIComponent('/entradas.html')}`);
+  await page.getByLabel('Correo').fill('comprador@pvem.pe');
+  await page.getByLabel('Clave').fill(CLAVE_COMPRADOR);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page).toHaveURL(/\/entradas\.html$/);
+});

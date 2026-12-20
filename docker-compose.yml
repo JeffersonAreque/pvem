@@ -19,6 +19,10 @@ services:
 
   redis:
     image: redis:7-alpine
+    # Redis exige clave (CS-PRE-03); redis-cli la toma de REDISCLI_AUTH en el healthcheck
+    command: ['redis-server', '--requirepass', '${REDIS_CLAVE:?defina REDIS_CLAVE en .env}']
+    environment:
+      REDISCLI_AUTH: ${REDIS_CLAVE}
     ports:
       - '127.0.0.1:6379:6379'
     healthcheck:
@@ -78,7 +82,9 @@ services:
       PUERTO: 3000
       NODE_ENV: production
       DATABASE_URL: postgres://pvem:${POSTGRES_PASSWORD:-pvem}@postgres:5432/pvem
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: redis://:${REDIS_CLAVE}@redis:6379/0
+      # El proxy o WAF de produccion entrega la IP real en X-Forwarded-For
+      CONFIAR_PROXY: 'true'
       KAFKA_BROKERS: kafka:19092
       URL_PROCESADOR: http://procesador:4000
       CUPO_SALA_ESPERA: ${CUPO_SALA_ESPERA:-1000}

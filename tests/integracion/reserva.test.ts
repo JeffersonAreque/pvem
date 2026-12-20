@@ -14,6 +14,7 @@ import {
   reiniciarBaseDatos,
 } from '../ayudantes/entorno';
 import { crearComprador, iniciarSesion } from '../ayudantes/sesion';
+import { turnoPara } from '../ayudantes/turno';
 
 const CLAVE = 'clave-comprador-prueba';
 
@@ -27,11 +28,11 @@ describe('reserva temporal (RES)', () => {
   let ana: string;
   let beto: string;
 
-  function reservar(cookie: string, butacaId: string, evento = eventoId) {
+  async function reservar(cookie: string, butacaId: string, evento = eventoId) {
     return app.inject({
       method: 'POST',
       url: '/api/v1/reservas',
-      headers: { cookie },
+      headers: { cookie, 'x-turno': await turnoPara(app, cookie, evento) },
       payload: { eventoId: evento, butacaId },
     });
   }
@@ -164,7 +165,7 @@ describe('reserva temporal (RES)', () => {
     const respuesta = await app.inject({
       method: 'POST',
       url: '/api/v1/reservas',
-      headers: { cookie: beto },
+      headers: { cookie: beto, 'x-turno': await turnoPara(app, beto, eventoId) },
       payload: { eventoId, butacaId: 'B-12' },
     });
     expect(respuesta.statusCode).toBe(400);

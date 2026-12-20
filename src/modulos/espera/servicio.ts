@@ -36,14 +36,21 @@ export async function entrarCola(redis: Redis, eventoId: string, compradorId: st
   }
 }
 
-async function admitir(redis: Redis, eventoId: string, compradorId: string, ahora: number) {
-  await redis
-    .multi()
-    .zrem(claveEspera(eventoId), compradorId)
-    .zadd(claveAdmitidos(eventoId), ahora, compradorId)
-    .exec();
-  return ahora;
-}
+// DEF-2026-0006: limpiar vencidos, contar el cupo y admitir en un solo paso atomico.
+// Devuelve {1, admitidoEn}, {0, posicion} o {-1, 0} si el comprador no esta en la cola.
+const SCRIPT_ADMISION = `
+redis.call('ZREMRANGEBYSCORE', KEYS[2], '-inf', tonumber(ARGV[2]) - tonumber(ARGV[4]))
+local admitido = redis.call('ZSCORE', KEYS[2], ARGV[1])
+if admitido then return {1, admitido} end
+local lugar = redis.call('ZRANK', KEYS[1], ARGV[1])
+if not lugar then return {-1, '0'} end
+local libres = tonumber(ARGV[3]) - redis.call('ZCARD', KEYS[2])
+if lugar < libres then
+  redis.call('ZREM', KEYS[1], ARGV[1])
+  redis.call('ZADD', KEYS[2], ARGV[2], ARGV[1])
+  return {1, ARGV[2]}
+end
+return {0, tostring(lugar - math.max(libres, 0) + 1)}`;
 
 function estadoAdmitido(opciones: OpcionesCola, datos: { eventoId: string; compradorId: string }) {
   return (admitidoEn: number): EstadoCola => {
@@ -65,27 +72,23 @@ export async function consultarCola(
   eventoId: string,
   compradorId: string,
 ): Promise<EstadoCola> {
-  const ahora = Date.now();
-  const admitidos = claveAdmitidos(eventoId);
-  // Los turnos vencidos liberan su lugar en el cupo
-  await redis.zremrangebyscore(admitidos, '-inf', ahora - DURACION_TURNO_MS);
-  const responder = estadoAdmitido(opciones, { eventoId, compradorId });
-  const admitidoEn = await redis.zscore(admitidos, compradorId);
-  if (admitidoEn !== null) {
-    return responder(Number(admitidoEn));
-  }
-  const lugar = await redis.zrank(claveEspera(eventoId), compradorId);
-  if (lugar === null) {
-    return { enCola: false, admitido: false, posicion: null, actualizarEnSeg: ACTUALIZAR_CADA_SEG };
-  }
-  const libres = opciones.cupo - (await redis.zcard(admitidos));
-  if (lugar < libres) {
-    return responder(await admitir(redis, eventoId, compradorId, ahora));
+  const [codigo, valor] = (await redis.eval(
+    SCRIPT_ADMISION,
+    2,
+    claveEspera(eventoId),
+    claveAdmitidos(eventoId),
+    compradorId,
+    Date.now(),
+    opciones.cupo,
+    DURACION_TURNO_MS,
+  )) as [number, string];
+  if (codigo === 1) {
+    return estadoAdmitido(opciones, { eventoId, compradorId })(Number(valor));
   }
   return {
-    enCola: true,
+    enCola: codigo === 0,
     admitido: false,
-    posicion: lugar - Math.max(libres, 0) + 1,
+    posicion: codigo === 0 ? Number(valor) : null,
     actualizarEnSeg: ACTUALIZAR_CADA_SEG,
   };
 }

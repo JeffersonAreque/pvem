@@ -16,6 +16,7 @@
       <p class="subtitulo">Accede con tu correo y clave.</p>
       <p id="mensaje" class="oculto" role="status"></p>
       <form class="formulario" id="formulario">
+        <input type="hidden" name="_csrf" class="token-csrf" />
         <label>Correo<input type="email" name="correo" autocomplete="username" required /></label>
         <label
           >Clave<input type="password" name="clave" autocomplete="current-password" required
