@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { CUMPLE, leerJson, NO_CUMPLE, NO_EJECUTADO, publicarResumen } from './resumen.mjs';
+import { CUMPLE, leerJson, NO_CUMPLE, publicarResumen } from './resumen.mjs';
 
 // Reglas marcadas como FAIL en .zap/rules.tsv
 const reglas = readFileSync('.zap/rules.tsv', 'utf8')
@@ -49,20 +49,37 @@ function filaAudit() {
   ];
 }
 
-const filaTurno = [
-  'RNF-11',
-  'TC_SEG_001: entrar a la reserva con un enlace directo sin turno',
-  'La sala de espera y la reserva llegan en v0.2.0',
-  NO_EJECUTADO,
-];
+function filaTurno() {
+  const prueba = leerJson('reportes/tc-seg-001.json');
+  const verificacion = 'TC_SEG_001: entrar a la reserva con un enlace directo sin turno';
+  if (!prueba) return ['RNF-11', verificacion, 'Sin reporte', NO_CUMPLE];
+  const rechazado = prueba.codigoHttp === 403;
+  const valor = rechazado
+    ? 'Acceso rechazado (HTTP 403)'
+    : `Reserva aceptada sin turno (HTTP ${prueba.codigoHttp})`;
+  return ['RNF-11', verificacion, valor, rechazado ? CUMPLE : NO_CUMPLE];
+}
+
+function filaTarjetas() {
+  const prueba = leerJson('reportes/tc-seg-003.json');
+  const verificacion = 'TC_SEG_003: números de tarjeta en base de datos y registros';
+  if (!prueba) return ['RNF-16', verificacion, 'Sin reporte', NO_CUMPLE];
+  const total = prueba.enBaseDatos + prueba.enRegistros;
+  const valida = prueba.estadoCompra === 'confirmado';
+  const valor = valida
+    ? `${total} coincidencias tras una compra confirmada`
+    : `La compra de prueba no se confirmó (${prueba.estadoCompra})`;
+  return ['RNF-16', verificacion, valor, valida && total === 0 ? CUMPLE : NO_CUMPLE];
+}
 
 publicarResumen(
   'Seguridad',
-  [filaAudit(), ...reglas.map(filaRegla), filaTurno],
+  [filaAudit(), ...reglas.map(filaRegla), filaTurno(), filaTarjetas()],
   [
     'ZAP baseline sobre la web y escaneo de la API con la especificación OpenAPI.',
     'Las reglas de cookies (10010, 10054) y CSRF (10202) solo se evalúan si ZAP obtiene una sesión;' +
       ' el escaneo actual no es autenticado, por lo que su "Cumple" no es evidencia suficiente.',
-    'RNF-16 (no almacenar tarjetas) se verifica desde v0.2.0, cuando existe el módulo de pago.',
+    'TC_SEG_003 compra con la tarjeta de prueba 4111 1111 1111 1111 y la busca en el volcado de' +
+      ' PostgreSQL y en los registros de todos los servicios.',
   ],
 );
