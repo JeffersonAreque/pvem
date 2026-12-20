@@ -96,4 +96,4 @@ async function iniciarPanel() {
   await cargarEventos();
 }
 
-iniciarPanel();
+iniciarPagina(iniciarPanel);
