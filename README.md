@@ -51,6 +51,8 @@ fuera del prototipo.
   (DEF-2026-0001), los errores de carga que las páginas no mostraban (DEF-2026-0002 a 0004)
   y un encabezado vacío.
 - v1.0.0 es la versión final: los tres jobs del pipeline cumplen todos sus criterios.
+- v1.0.1 hace que las corridas de main y de la etiqueta analicen el mismo commit en Sonar
+  una tras otra (DEF-2026-0016).
 
 ## Requisitos
 
