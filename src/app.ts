@@ -24,8 +24,9 @@ export interface Dependencias {
   procesador: ClienteProcesador;
   publicador: PublicadorCompras;
   cupoSalaEspera?: number;
-  // Detras de un proxy o WAF la IP del cliente llega en X-Forwarded-For
-  confiarProxy?: boolean;
+  // Detras de un proxy o WAF la IP del cliente llega en X-Forwarded-For; solo se confia en
+  // la cabecera cuando la conexion viene de estas direcciones
+  confiarProxy?: string | false;
   proteccionCsrf?: boolean;
 }
 
