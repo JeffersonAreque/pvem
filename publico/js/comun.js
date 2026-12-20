@@ -1,0 +1,70 @@
+'use strict';
+
+// Los montos llegan en centimos enteros; se formatean sin aritmetica de coma flotante
+function formatearSoles(centimos) {
+  const soles = Math.trunc(centimos / 100);
+  const resto = String(centimos % 100).padStart(2, '0');
+  return `S/ ${soles.toLocaleString('es-PE')}.${resto}`;
+}
+
+function formatearFecha(texto) {
+  const [fecha, hora] = texto.split('T');
+  const [anio, mes, dia] = fecha.split('-');
+  return `${dia}/${mes}/${anio}, ${hora} h`;
+}
+
+async function pedir(url, opciones = {}) {
+  const respuesta = await fetch(url, {
+    ...opciones,
+    headers: { 'Content-Type': 'application/json', ...(opciones.headers || {}) },
+  });
+  if (respuesta.status === 204) return null;
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) {
+    const error = new Error(cuerpo.error || 'No se pudo completar la operación');
+    error.codigo = respuesta.status;
+    throw error;
+  }
+  return cuerpo;
+}
+
+function crear(etiqueta, clase, texto) {
+  const elemento = document.createElement(etiqueta);
+  if (clase) elemento.className = clase;
+  if (texto !== undefined) elemento.textContent = texto;
+  return elemento;
+}
+
+function mostrarMensaje(contenedor, texto, tipo) {
+  contenedor.textContent = texto;
+  contenedor.className = `mensaje ${tipo}`;
+}
+
+async function pintarSesion() {
+  const zona = document.getElementById('sesion');
+  if (!zona) return null;
+  zona.replaceChildren();
+  try {
+    const { usuario } = await pedir('/api/v1/sesiones/actual');
+    zona.append(crear('span', '', usuario.nombre));
+    if (usuario.rol === 'administrador') {
+      const enlace = crear('a', '', 'Administración');
+      enlace.href = '/administracion.html';
+      zona.append(enlace);
+    }
+    const salir = crear('a', '', 'Salir');
+    salir.href = '#';
+    salir.addEventListener('click', async (evento) => {
+      evento.preventDefault();
+      await pedir('/api/v1/sesiones/actual', { method: 'DELETE' });
+      window.location.href = '/';
+    });
+    zona.append(salir);
+    return usuario;
+  } catch {
+    const ingresar = crear('a', '', 'Ingresar');
+    ingresar.href = '/ingresar.html';
+    zona.append(ingresar);
+    return null;
+  }
+}

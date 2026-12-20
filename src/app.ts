@@ -1,0 +1,48 @@
+import path from 'node:path';
+import cookie from '@fastify/cookie';
+import estaticos from '@fastify/static';
+import swagger from '@fastify/swagger';
+import Fastify, { type FastifyInstance } from 'fastify';
+import type Redis from 'ioredis';
+import type { Pool } from 'pg';
+import { registrarManejoErrores } from './compartido/errores';
+import { rutasSalud } from './compartido/salud';
+import { rutasAdministracion } from './modulos/administracion/rutas';
+import { rutasCatalogo } from './modulos/catalogo/rutas';
+
+export interface Dependencias {
+  bd: Pool;
+  redis: Redis;
+  secretoSesion: string;
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    bd: Pool;
+    redis: Redis;
+  }
+}
+
+async function registrarDocumentacion(app: FastifyInstance): Promise<void> {
+  await app.register(swagger, {
+    openapi: { info: { title: 'API PVEM', version: '0.1.0' } },
+  });
+  // Especificacion que usa ZAP para el escaneo de la API
+  app.get('/api/v1/openapi.json', { schema: { hide: true } }, async () => app.swagger());
+}
+
+export async function construirApp(dependencias: Dependencias): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: process.env.NODE_ENV === 'test' ? false : { level: 'info' },
+  });
+  app.decorate('bd', dependencias.bd);
+  app.decorate('redis', dependencias.redis);
+  registrarManejoErrores(app);
+  await app.register(cookie, { secret: dependencias.secretoSesion });
+  await registrarDocumentacion(app);
+  await app.register(estaticos, { root: path.resolve(__dirname, '..', 'publico') });
+  await app.register(rutasSalud);
+  await app.register(rutasCatalogo);
+  await app.register(rutasAdministracion);
+  return app;
+}

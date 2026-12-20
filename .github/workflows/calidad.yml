@@ -1,0 +1,222 @@
+# Evaluacion de calidad ISO/IEC 25010 del prototipo PVEM.
+# Tres caracteristicas en jobs paralelos; cada uno publica su tabla en el resumen
+# del job, guarda sus reportes como artefactos y falla si no cumple un criterio.
+name: calidad
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  mantenibilidad:
+    name: Mantenibilidad (Jest, cobertura, SonarQube Cloud)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pvem
+          POSTGRES_PASSWORD: pvem
+          POSTGRES_DB: pvem_pruebas
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U pvem -d pvem_pruebas"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      # Solo indica si existe el secreto; el token se entrega unicamente al paso de Sonar
+      HAY_SONAR: ${{ secrets.SONAR_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint y formato
+        id: lint
+        continue-on-error: true
+        run: npm run lint && npm run formato
+
+      - name: Verificacion de tipos y compilacion
+        id: tipos
+        continue-on-error: true
+        run: npm run tipos && npm run build
+
+      - name: Pruebas unitarias e integracion con cobertura
+        id: pruebas
+        continue-on-error: true
+        run: |
+          mkdir -p reportes
+          npx jest --runInBand --coverage --json --outputFile=reportes/jest.json
+
+      - name: Analisis con SonarQube Cloud
+        id: sonar
+        if: env.HAY_SONAR == 'true'
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZACION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROYECTO }}
+            -Dsonar.qualitygate.wait=true
+
+      - name: Flujo E2E con Playwright
+        id: e2e
+        continue-on-error: true
+        env:
+          PGPASSWORD: pvem
+          DATABASE_URL: postgres://pvem:pvem@localhost:5433/pvem
+          REDIS_URL: redis://localhost:6379/2
+          SECRETO_SESION: secreto-de-ci-solo-para-el-flujo-e2e-0001
+          SEMILLA_CLAVE_ADMINISTRADOR: clave-admin-ci
+          SEMILLA_CLAVE_COMPRADOR: clave-comprador-ci
+          NODE_ENV: production
+        run: |
+          psql -h localhost -p 5433 -U pvem -d pvem_pruebas -c 'CREATE DATABASE pvem'
+          node dist/scripts/migrar.js
+          node dist/scripts/sembrar.js
+          node dist/servidor.js > reportes/servidor-e2e.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://localhost:3000/api/v1/salud && break; sleep 1; done
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Resumen de mantenibilidad
+        if: always()
+        env:
+          PASO_LINT: ${{ steps.lint.outcome }}
+          PASO_TIPOS: ${{ steps.tipos.outcome }}
+          PASO_SONAR: ${{ steps.sonar.outcome }}
+          PASO_E2E: ${{ steps.e2e.outcome }}
+        run: node ci/resumen-mantenibilidad.mjs
+
+      - name: Guardar reportes
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reportes-mantenibilidad
+          path: |
+            coverage/
+            reportes/
+          if-no-files-found: warn
+
+  seguridad:
+    name: Seguridad (OWASP ZAP, npm audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Auditoria de dependencias
+        run: |
+          mkdir -p reportes/zap
+          npm audit --json > reportes/npm-audit.json || true
+
+      - name: Levantar la plataforma
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+          docker compose exec -T app node dist/scripts/sembrar.js
+
+      - name: ZAP baseline sobre la web
+        continue-on-error: true
+        run: |
+          cp .zap/rules.tsv reportes/zap/
+          chmod -R 777 reportes/zap
+          docker run --rm --network host -v "$PWD/reportes/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t http://localhost:3000 -c rules.tsv \
+            -J zap-baseline.json -r zap-baseline.html -I
+
+      - name: ZAP sobre la API (OpenAPI)
+        continue-on-error: true
+        run: |
+          docker run --rm --network host -v "$PWD/reportes/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py \
+            -t http://localhost:3000/api/v1/openapi.json -f openapi \
+            -O http://localhost:3000 -c rules.tsv \
+            -J zap-api.json -r zap-api.html -I
+
+      - name: Resumen de seguridad
+        if: always()
+        run: node ci/resumen-seguridad.mjs
+
+      - name: Registros de la plataforma
+        if: always()
+        run: docker compose logs --no-color app > reportes/app.log 2>&1 || true
+
+      - name: Guardar reportes
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reportes-seguridad
+          path: reportes/
+          if-no-files-found: warn
+
+  rendimiento:
+    name: Eficiencia de desempeño (k6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Levantar la plataforma y cargar datos de prueba
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+          docker compose exec -T app node dist/scripts/sembrar.js
+
+      - name: Carga provisional del catalogo (100 usuarios virtuales)
+        continue-on-error: true
+        run: |
+          mkdir -p reportes/k6
+          chmod 777 reportes/k6
+          docker run --rm --network host \
+            -v "$PWD/k6:/scripts:ro" -v "$PWD/reportes/k6:/salida" \
+            -e URL_BASE=http://localhost:3000 grafana/k6 run \
+            --summary-export=/salida/k6-catalogo.json /scripts/carga-catalogo.js
+
+      - name: Resumen de rendimiento
+        if: always()
+        run: node ci/resumen-rendimiento.mjs
+
+      - name: Guardar reportes
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reportes-rendimiento
+          path: reportes/
+          if-no-files-found: warn
