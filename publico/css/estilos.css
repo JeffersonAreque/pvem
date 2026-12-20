@@ -230,3 +230,51 @@ select {
 section {
   margin-top: 2rem;
 }
+button.butaca {
+  cursor: pointer;
+  padding: 0;
+  color: var(--texto);
+}
+button.butaca:disabled {
+  cursor: default;
+}
+.butaca.reservada {
+  background: #f3dfb3;
+  border-color: #d9b45f;
+}
+.butaca.vendida {
+  background: #d9dde3;
+  border-color: #b5bcc6;
+  color: var(--gris);
+}
+.butaca.propia {
+  background: var(--azul-claro);
+  border-color: var(--azul);
+  color: #fff;
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.lista {
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+.total {
+  font-size: 1.05rem;
+}
+.entrada .qr {
+  display: block;
+  margin-top: 0.8rem;
+  background: #fff;
+}
