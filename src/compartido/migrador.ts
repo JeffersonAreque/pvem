@@ -18,7 +18,10 @@ async function listarPendientes(cliente: PoolClient, carpeta: string): Promise<s
     'SELECT nombre FROM migraciones_aplicadas',
   );
   const aplicadas = new Set(rows.map((fila) => fila.nombre));
-  const archivos = (await readdir(carpeta)).filter((a) => a.endsWith('.sql')).sort();
+  // El prefijo numerico de cada archivo fija el orden de aplicacion
+  const archivos = (await readdir(carpeta))
+    .filter((a) => a.endsWith('.sql'))
+    .sort((a, b) => a.localeCompare(b));
   return archivos.filter((archivo) => !aplicadas.has(archivo));
 }
 
