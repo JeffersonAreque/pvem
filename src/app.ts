@@ -10,12 +10,18 @@ import { rutasSalud } from './compartido/salud';
 import { rutasAdministracion } from './modulos/administracion/rutas';
 import { rutasCatalogo } from './modulos/catalogo/rutas';
 import { rutasEspera } from './modulos/espera/rutas';
+import type { ClienteProcesador } from './modulos/pago/clienteProcesador';
+import { rutasPago } from './modulos/pago/rutas';
+import type { PublicadorCompras } from './modulos/registro/publicador';
+import { rutasRegistro } from './modulos/registro/rutas';
 import { rutasReserva } from './modulos/reserva/rutas';
 
 export interface Dependencias {
   bd: Pool;
   redis: Redis;
   secretoSesion: string;
+  procesador: ClienteProcesador;
+  publicador: PublicadorCompras;
   cupoSalaEspera?: number;
 }
 
@@ -54,5 +60,8 @@ export async function construirApp(dependencias: Dependencias): Promise<FastifyI
     cupo: dependencias.cupoSalaEspera ?? CUPO_POR_DEFECTO,
   });
   await app.register(rutasReserva);
+  const { bd, redis, procesador, publicador } = dependencias;
+  await app.register(rutasPago, { bd, redis, procesador, publicador });
+  await app.register(rutasRegistro);
   return app;
 }
