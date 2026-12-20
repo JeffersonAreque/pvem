@@ -14,7 +14,7 @@ miden tres características y se publica una tabla con el resultado de cada crit
 | ------ | --------------------------------- | -------------------------------------------------------------------------------------- |
 | ESP    | Sala de espera                    | Cola por evento con cupo, posición actualizada cada 10 s y turno firmado de 15 minutos |
 | CAT    | Catálogo y butacas                | Eventos, zonas y mapa de butacas (disponible, reservada, vendida) con caché en Redis   |
-| RES    | Reserva temporal                  | `POST /api/v1/reservas` en Redis, con máximo de butacas por comprador                  |
+| RES    | Reserva temporal                  | `POST /api/v1/reservas` atómica en Redis, expira a los 10 min, máximo por comprador    |
 | PAG    | Pago (procesador simulado)        | Clave de idempotencia, tiempo límite de 10 s, reintento seguro y circuit breaker       |
 | REG    | Registro y emisión con Kafka      | Consumidor que guarda la compra, emite la entrada y su código QR                       |
 | ADM    | Administración e inicio de sesión | Eventos, aforos, zonas y roles                                                         |
@@ -27,15 +27,17 @@ dígitos, nunca el número de tarjeta (RNF-16). Tarjeta de prueba aprobada:
 El WAF y el reCAPTCHA de la sala de espera son infraestructura de preproducción y quedan
 fuera del prototipo.
 
-### Defectos conocidos de v0.2.0
+### Defectos conocidos
 
 Se dejan a propósito para que el pipeline los detecte, como plantea el SQP:
 
-- DEF-2026-0007: la reserva consulta y luego escribe (sección 4.4 del SQP), sin `NX` ni
-  expiración. Con solicitudes simultáneas varios compradores obtienen la misma butaca;
-  lo detecta TC_RES_001. Se corrige en v0.2.1.
 - La reserva no exige el turno de la sala de espera (RNF-11); lo detecta TC_SEG_001.
   Se corrige en v0.3.0 junto con los hallazgos de ZAP.
+
+Corregido en v0.2.1: DEF-2026-0007, varias reservas para la misma butaca con solicitudes
+simultáneas (TC_RES_001). La reserva usa ahora la operación atómica `SET NX EX` de la
+sección 4.4 del SQP y expira a los 10 minutos (RNF-10); el máximo de butacas por comprador
+tampoco se puede superar con solicitudes en paralelo.
 
 ## Requisitos
 
