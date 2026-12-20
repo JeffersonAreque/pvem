@@ -47,6 +47,9 @@ fuera del prototipo.
   tampoco se puede superar con solicitudes en paralelo.
 - v0.3.0 corrige los hallazgos de ZAP (cabeceras), exige el turno (TC_SEG_001) y cierra una
   redirección abierta en el inicio de sesión (DEF-2026-0008).
+- v0.4.0 corrige los hallazgos de SonarQube Cloud: el orden explícito de las migraciones
+  (DEF-2026-0001), los errores de carga que las páginas no mostraban (DEF-2026-0002 a 0004)
+  y un encabezado vacío.
 
 ## Requisitos
 
