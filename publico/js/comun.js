@@ -13,14 +13,40 @@ function formatearFecha(texto) {
   return `${dia}/${mes}/${anio}, ${hora} h`;
 }
 
+// Token contra CSRF: se pide una vez por pagina y se envia en cada solicitud que modifica datos
+let tokenCsrfPendiente = null;
+
+function tokenCsrf() {
+  if (!tokenCsrfPendiente) {
+    tokenCsrfPendiente = fetch('/api/v1/csrf')
+      .then((respuesta) => respuesta.json())
+      .then((cuerpo) => cuerpo.token);
+  }
+  return tokenCsrfPendiente;
+}
+
+async function cabecerasSeguras(metodo, cabeceras) {
+  if (!metodo || metodo === 'GET') return cabeceras;
+  return { ...cabeceras, 'X-CSRF-Token': await tokenCsrf() };
+}
+
+// Copia el token en los campos ocultos de los formularios de la pagina
+function completarFormularios() {
+  const campos = document.querySelectorAll('input.token-csrf');
+  if (campos.length === 0) return;
+  tokenCsrf()
+    .then((token) => campos.forEach((campo) => (campo.value = token)))
+    .catch(() => undefined);
+}
+
 async function pedir(url, opciones = {}) {
   const respuesta = await fetch(url, {
     ...opciones,
     // Fastify rechaza un cuerpo JSON vacio: la cabecera va solo si hay cuerpo
-    headers: {
+    headers: await cabecerasSeguras(opciones.method, {
       ...(opciones.body ? { 'Content-Type': 'application/json' } : {}),
       ...(opciones.headers || {}),
-    },
+    }),
   });
   if (respuesta.status === 204) return null;
   const cuerpo = await respuesta.json().catch(() => ({}));
@@ -73,3 +99,5 @@ async function pintarSesion() {
     return null;
   }
 }
+
+completarFormularios();

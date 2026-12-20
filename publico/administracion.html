@@ -31,6 +31,7 @@
         <section>
           <h2>Nuevo evento</h2>
           <form class="formulario ancho" id="nuevo-evento">
+            <input type="hidden" name="_csrf" class="token-csrf" />
             <label>Nombre<input name="nombre" required minlength="2" maxlength="150" /></label>
             <label>Recinto<input name="recinto" required minlength="2" maxlength="150" /></label>
             <label>Ciudad<input name="ciudad" required minlength="2" maxlength="80" /></label>

@@ -9,6 +9,7 @@ export interface Configuracion {
   kafkaBrokers: string;
   urlProcesador: string;
   cupoSalaEspera: number;
+  confiarProxy: boolean;
 }
 
 export function leerVariable(nombre: string, valorPorDefecto?: string): string {
@@ -29,5 +30,6 @@ export function cargarConfiguracion(): Configuracion {
     kafkaBrokers: leerVariable('KAFKA_BROKERS', 'localhost:9092'),
     urlProcesador: leerVariable('URL_PROCESADOR', 'http://localhost:4000'),
     cupoSalaEspera: Number(leerVariable('CUPO_SALA_ESPERA', '1000')),
+    confiarProxy: leerVariable('CONFIAR_PROXY', 'false') === 'true',
   };
 }
