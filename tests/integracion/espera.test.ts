@@ -2,10 +2,10 @@ import type { FastifyInstance } from 'fastify';
 import type Redis from 'ioredis';
 import type { Pool } from 'pg';
 import { sembrarDatos } from '../../src/compartido/semillas';
-import { construirApp } from '../../src/app';
 import { claveAdmitidos, DURACION_TURNO_MS } from '../../src/modulos/espera/servicio';
 import { verificarTurno } from '../../src/modulos/espera/turno';
 import {
+  crearAppPruebas,
   crearPoolPruebas,
   crearRedisPruebas,
   reiniciarBaseDatos,
@@ -37,12 +37,7 @@ describe('sala de espera (ESP)', () => {
     await redis.flushdb();
     await sembrarDatos(pool, { administrador: 'a', comprador: CLAVE });
     // Cupo de 2 para ver la cola con pocos compradores
-    app = await construirApp({
-      bd: pool,
-      redis,
-      secretoSesion: SECRETO_PRUEBAS,
-      cupoSalaEspera: 2,
-    });
+    app = await crearAppPruebas(pool, redis, { cupoSalaEspera: 2 });
     const { rows } = await pool.query<{ id: string }>('SELECT id::text FROM eventos LIMIT 1');
     eventoId = rows[0].id;
     for (let i = 1; i <= 3; i += 1) {
