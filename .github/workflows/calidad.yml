@@ -221,10 +221,18 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      # k6 corre dentro de la red de Compose y hace de WAF: cada comprador llega con su propia
+      # IP en X-Forwarded-For, y la plataforma solo acepta esa cabecera desde esa subred
       - name: Levantar la plataforma y cargar datos de prueba
         run: |
           cp .env.example .env
           docker compose up -d --build --wait
+          RED="$(docker inspect "$(docker compose ps -q app)" \
+            -f '{{range $nombre, $red := .NetworkSettings.Networks}}{{$nombre}}{{end}}')"
+          SUBRED="$(docker network inspect "$RED" -f '{{(index .IPAM.Config 0).Subnet}}')"
+          echo "RED_K6=$RED" >> "$GITHUB_ENV"
+          sed -i "s#^CONFIAR_PROXY=.*#CONFIAR_PROXY=$SUBRED#" .env
+          docker compose up -d --wait app
           docker compose exec -T app node dist/scripts/sembrar.js
           docker compose exec -T app node dist/scripts/sembrar-carga.js
           mkdir -p reportes/k6
@@ -233,18 +241,18 @@ jobs:
       - name: TC_RES_001 (1 000 solicitudes por la butaca B-12)
         continue-on-error: true
         run: |
-          docker run --rm --network host \
+          docker run --rm --network "$RED_K6" \
             -v "$PWD/k6:/scripts:ro" -v "$PWD/reportes/k6:/salida" \
-            -e URL_BASE=http://localhost:3000 \
+            -e URL_BASE=http://app:3000 \
             -e CLAVE_COMPRADOR="$(grep -E '^SEMILLA_CLAVE_COMPRADOR=' .env | cut -d= -f2-)" \
             grafana/k6 run --summary-export=/salida/k6-tc-res-001.json /scripts/tc-res-001.js
 
       - name: Carga de apertura (100 usuarios virtuales)
         continue-on-error: true
         run: |
-          docker run --rm --network host \
+          docker run --rm --network "$RED_K6" \
             -v "$PWD/k6:/scripts:ro" -v "$PWD/reportes/k6:/salida" \
-            -e URL_BASE=http://localhost:3000 \
+            -e URL_BASE=http://app:3000 \
             -e CLAVE_COMPRADOR="$(grep -E '^SEMILLA_CLAVE_COMPRADOR=' .env | cut -d= -f2-)" \
             grafana/k6 run --summary-export=/salida/k6-carga-apertura.json /scripts/carga-apertura.js
 

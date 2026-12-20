@@ -14,8 +14,9 @@ async function prepararCsrf() {
 function cabeceras(opciones) {
   const propias = opciones.headers ?? {};
   const cookies = [propias.cookie, csrf.cookie].filter(Boolean).join('; ');
+  // Content-Type solo con cuerpo: Fastify rechaza con 400 un JSON vacio (como DEF-2026-0009)
   return {
-    'content-type': 'application/json',
+    ...(opciones.body ? { 'content-type': 'application/json' } : {}),
     ...propias,
     cookie: cookies,
     'x-csrf-token': csrf.token,
@@ -36,7 +37,7 @@ export async function iniciarSesion(correo, clave) {
   await prepararCsrf();
   const respuesta = await fetch(`${URL_BASE}/api/v1/sesiones`, {
     method: 'POST',
-    headers: cabeceras({}),
+    headers: cabeceras({ body: true }),
     body: JSON.stringify({ correo, clave }),
   });
   const cookie = respuesta.headers

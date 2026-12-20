@@ -27,8 +27,17 @@ function cookieDe(respuesta, csrf) {
   return `pvem_sesion=${valor.value}; ${csrf.cookie}`;
 }
 
-// El token CSRF de doble envio no depende de la sesion: uno sirve para todos los compradores
+// El token CSRF de doble envio no depende de la sesion: uno sirve para todos los compradores.
+// Se pide una sola vez: si el almacen de cookies ya tiene el secreto, el servidor no lo
+// vuelve a enviar y la respuesta llega sin Set-Cookie.
+let csrfCompartido = null;
+
 function obtenerCsrf() {
+  if (!csrfCompartido) csrfCompartido = pedirCsrf();
+  return csrfCompartido;
+}
+
+function pedirCsrf() {
   const respuesta = http.get(`${URL_BASE}/api/v1/csrf`, { jar: null });
   const cookie = respuesta.cookies.pvem_csrf && respuesta.cookies.pvem_csrf[0];
   if (!cookie) throw new Error(`No se obtuvo el token CSRF (HTTP ${respuesta.status})`);
