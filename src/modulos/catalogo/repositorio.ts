@@ -20,11 +20,13 @@ export async function listarEventos(
 }
 
 async function listarZonas(bd: Consultable, eventoId: string): Promise<Zona[]> {
-  // Hasta v0.2.0 no hay reservas: todas las butacas de la zona estan disponibles
+  // Disponibles para la venta: aforo menos entradas emitidas; las reservas temporales
+  // se ven en el mapa de butacas
   const { rows } = await bd.query<Zona>(
     `SELECT z.id::text, z.nombre, z.precio_centimos AS "precioCentimos",
-       count(b.id)::int AS aforo, count(b.id)::int AS "butacasDisponibles"
+       count(b.id)::int AS aforo, (count(b.id) - count(en.id))::int AS "butacasDisponibles"
      FROM zonas z LEFT JOIN butacas b ON b.zona_id = z.id
+       LEFT JOIN entradas en ON en.butaca_id = b.id
      WHERE z.evento_id = $1 GROUP BY z.id ORDER BY z.precio_centimos DESC, z.nombre`,
     [eventoId],
   );
@@ -58,8 +60,10 @@ export async function listarButacas(
     return null;
   }
   const { rows } = await bd.query<Butaca>(
-    `SELECT id::text, fila, numero, codigo, 'disponible' AS estado
-     FROM butacas WHERE zona_id = $1 ORDER BY fila, numero`,
+    `SELECT b.id::text, b.fila, b.numero, b.codigo,
+       CASE WHEN en.id IS NULL THEN 'disponible' ELSE 'vendida' END AS estado
+     FROM butacas b LEFT JOIN entradas en ON en.butaca_id = b.id
+     WHERE b.zona_id = $1 ORDER BY b.fila, b.numero`,
     [zonaId],
   );
   return rows;
