@@ -53,10 +53,11 @@ function filaTurno() {
   const prueba = leerJson('reportes/tc-seg-001.json');
   const verificacion = 'TC_SEG_001: entrar a la reserva con un enlace directo sin turno';
   if (!prueba) return ['RNF-11', verificacion, 'Sin reporte', NO_CUMPLE];
-  const rechazado = prueba.codigoHttp === 403;
+  // Solo cuenta el rechazo del control de turno; un 403 por CSRF no seria evidencia de RNF-11
+  const rechazado = prueba.codigoHttp === 403 && /sala de espera/.test(prueba.mensaje ?? '');
   const valor = rechazado
-    ? 'Acceso rechazado (HTTP 403)'
-    : `Reserva aceptada sin turno (HTTP ${prueba.codigoHttp})`;
+    ? `Acceso rechazado (HTTP 403: ${prueba.mensaje})`
+    : `Reserva no rechazada por falta de turno (HTTP ${prueba.codigoHttp})`;
   return ['RNF-11', verificacion, valor, rechazado ? CUMPLE : NO_CUMPLE];
 }
 
@@ -77,8 +78,8 @@ publicarResumen(
   [filaAudit(), ...reglas.map(filaRegla), filaTurno(), filaTarjetas()],
   [
     'ZAP baseline sobre la web y escaneo de la API con la especificación OpenAPI.',
-    'Las reglas de cookies (10010, 10054) y CSRF (10202) solo se evalúan si ZAP obtiene una sesión;' +
-      ' el escaneo actual no es autenticado, por lo que su "Cumple" no es evidencia suficiente.',
+    'Las reglas de cookies (10010, 10054) se evalúan sobre la cookie que emite /api/v1/csrf, con' +
+      ' los mismos atributos que la de sesión; la regla 10202 revisa los formularios de la web.',
     'TC_SEG_003 compra con la tarjeta de prueba 4111 1111 1111 1111 y la busca en el volcado de' +
       ' PostgreSQL y en los registros de todos los servicios.',
   ],
