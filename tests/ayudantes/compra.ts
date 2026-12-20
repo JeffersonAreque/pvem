@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
+import { turnoPara } from './turno';
 
 export const TARJETA_APROBADA = { numero: '4111111111111111', vencimiento: '12/29', cvv: '123' };
 export const TARJETA_SIN_FONDOS = { numero: '4000000000000002', vencimiento: '12/29', cvv: '123' };
@@ -14,11 +15,16 @@ export async function butacasDeOccidente(pool: Pool, evento: string, cantidad: n
   return rows;
 }
 
-export function reservar(app: FastifyInstance, cookie: string, eventoId: string, butacaId: string) {
+export async function reservar(
+  app: FastifyInstance,
+  cookie: string,
+  eventoId: string,
+  butacaId: string,
+) {
   return app.inject({
     method: 'POST',
     url: '/api/v1/reservas',
-    headers: { cookie },
+    headers: { cookie, 'x-turno': await turnoPara(app, cookie, eventoId) },
     payload: { eventoId, butacaId },
   });
 }
