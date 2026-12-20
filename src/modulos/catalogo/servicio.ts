@@ -2,6 +2,7 @@ import type Redis from 'ioredis';
 import type { Pool } from 'pg';
 import { invalidarCache, obtenerConCache } from '../../compartido/cache';
 import { ErrorAplicacion } from '../../compartido/errores';
+import { claveReserva } from '../reserva/servicio';
 import * as repositorio from './repositorio';
 import type { Butaca, DetalleEvento, ResumenEvento } from './tipos';
 
@@ -44,7 +45,22 @@ export async function listarButacasDeZona(
   if (butacas === null) {
     throw new ErrorAplicacion(404, 'Zona no encontrada');
   }
-  return butacas;
+  return marcarReservadas(redis, eventoId, butacas);
+}
+
+// Disponibilidad en tiempo real: la reserva temporal solo existe en Redis
+async function marcarReservadas(
+  redis: Redis,
+  eventoId: string,
+  butacas: Butaca[],
+): Promise<Butaca[]> {
+  if (butacas.length === 0) {
+    return butacas;
+  }
+  const duenos = await redis.mget(butacas.map((butaca) => claveReserva(eventoId, butaca.id)));
+  return butacas.map((butaca, indice) =>
+    butaca.estado === 'disponible' && duenos[indice] ? { ...butaca, estado: 'reservada' } : butaca,
+  );
 }
 
 export async function invalidarCacheEvento(redis: Redis, eventoId: string): Promise<void> {

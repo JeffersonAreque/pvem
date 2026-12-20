@@ -27,15 +27,32 @@
         </thead>
         <tbody id="zonas"></tbody>
       </table>
+      <section class="compra" id="compra">
+        <h2>Comprar entradas</h2>
+        <p class="aviso" id="estado-cola">
+          Para reservar butacas entra a la sala de espera. Te avisaremos cuando sea tu turno.
+        </p>
+        <button class="boton" type="button" id="entrar-cola">Entrar a la venta</button>
+      </section>
       <section>
         <h2 id="titulo-mapa"></h2>
+        <ul class="leyenda oculto" id="leyenda">
+          <li><span class="butaca"></span>Disponible</li>
+          <li><span class="butaca propia"></span>Tu reserva</li>
+          <li><span class="butaca reservada"></span>Reservada</li>
+          <li><span class="butaca vendida"></span>Vendida</li>
+        </ul>
         <div class="mapa oculto" id="mapa"></div>
-        <p class="aviso">
-          La reserva de butacas se habilita en la siguiente versión de la plataforma.
-        </p>
+      </section>
+      <section class="oculto" id="mis-reservas">
+        <h2>Tus reservas</h2>
+        <ul class="lista" id="lista-reservas"></ul>
+        <p class="total">Total: <strong id="total-reservas"></strong></p>
+        <a class="boton" id="ir-pagar" href="#">Ir a pagar</a>
       </section>
     </main>
     <script src="/js/comun.js"></script>
+    <script src="/js/compra.js"></script>
     <script src="/js/evento.js"></script>
   </body>
 </html>

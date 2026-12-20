@@ -16,14 +16,19 @@ export async function usuarioDeSolicitud(solicitud: FastifyRequest): Promise<Usu
   return token === null ? null : leerSesion(solicitud.server.redis, token);
 }
 
+export async function exigirUsuario(solicitud: FastifyRequest, rol: Rol): Promise<UsuarioSesion> {
+  const usuario = await usuarioDeSolicitud(solicitud);
+  if (usuario === null) {
+    throw new ErrorAplicacion(401, 'Debe iniciar sesion');
+  }
+  if (usuario.rol !== rol) {
+    throw new ErrorAplicacion(403, 'No tiene permisos para esta accion');
+  }
+  return usuario;
+}
+
 export function requerirRol(rol: Rol) {
   return async (solicitud: FastifyRequest): Promise<void> => {
-    const usuario = await usuarioDeSolicitud(solicitud);
-    if (usuario === null) {
-      throw new ErrorAplicacion(401, 'Debe iniciar sesion');
-    }
-    if (usuario.rol !== rol) {
-      throw new ErrorAplicacion(403, 'No tiene permisos para esta accion');
-    }
+    await exigirUsuario(solicitud, rol);
   };
 }

@@ -24,6 +24,16 @@ describe('aplicarMigraciones', () => {
     );
   });
 
+  it('crea pagos y entradas con la restriccion contra la sobreventa', async () => {
+    const { rows } = await pool.query<{ conname: string }>(
+      `SELECT conname FROM pg_constraint
+       WHERE conrelid = 'entradas'::regclass AND contype = 'u'`,
+    );
+    expect(rows.map((fila) => fila.conname)).toContain('entradas_evento_id_butaca_id_key');
+    const pagos = await pool.query(`SELECT to_regclass('pagos') AS tabla`);
+    expect(pagos.rows[0].tabla).toBe('pagos');
+  });
+
   it('no vuelve a aplicar migraciones ya registradas', async () => {
     await expect(aplicarMigraciones(pool, CARPETA_MIGRACIONES)).resolves.toEqual([]);
   });

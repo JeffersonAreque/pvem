@@ -3,8 +3,12 @@
 # del job, guarda sus reportes como artefactos y falla si no cumple un criterio.
 name: calidad
 
+# Solo las ramas de integracion, los pull requests y las etiquetas de version;
+# las ramas feature se evaluan al abrir su pull request
 on:
   push:
+    branches: [main, develop]
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -41,6 +45,14 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 3s --health-retries 10
+      # Configuracion por defecto de la imagen: un nodo KRaft anunciado en localhost:9092
+      kafka:
+        image: apache/kafka:4.1.1
+        ports:
+          - 9092:9092
+        options: >-
+          --health-cmd "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092"
+          --health-interval 10s --health-timeout 10s --health-retries 12 --health-start-period 15s
     env:
       # Solo indica si existe el secreto; el token se entrega unicamente al paso de Sonar
       HAY_SONAR: ${{ secrets.SONAR_TOKEN != '' }}
@@ -93,6 +105,8 @@ jobs:
           PGPASSWORD: pvem
           DATABASE_URL: postgres://pvem:pvem@localhost:5433/pvem
           REDIS_URL: redis://localhost:6379/2
+          KAFKA_BROKERS: localhost:9092
+          URL_PROCESADOR: http://localhost:4000
           SECRETO_SESION: secreto-de-ci-solo-para-el-flujo-e2e-0001
           SEMILLA_CLAVE_ADMINISTRADOR: clave-admin-ci
           SEMILLA_CLAVE_COMPRADOR: clave-comprador-ci
@@ -101,8 +115,9 @@ jobs:
           psql -h localhost -p 5433 -U pvem -d pvem_pruebas -c 'CREATE DATABASE pvem'
           node dist/scripts/migrar.js
           node dist/scripts/sembrar.js
+          node dist/procesador/servidor.js > reportes/procesador-e2e.log 2>&1 &
           node dist/servidor.js > reportes/servidor-e2e.log 2>&1 &
-          for _ in $(seq 1 30); do curl -sf http://localhost:3000/api/v1/salud && break; sleep 1; done
+          for _ in $(seq 1 60); do curl -sf http://localhost:3000/api/v1/salud && break; sleep 1; done
           npx playwright install --with-deps chromium
           npx playwright test
 
@@ -147,6 +162,14 @@ jobs:
           docker compose up -d --build --wait
           docker compose exec -T app node dist/scripts/sembrar.js
 
+      - name: TC_SEG_001 y TC_SEG_003 (turno y datos de tarjeta)
+        continue-on-error: true
+        run: |
+          CLAVE_COMPRADOR="$(grep -E '^SEMILLA_CLAVE_COMPRADOR=' .env | cut -d= -f2-)"
+          export CLAVE_COMPRADOR
+          node ci/tc-seg-001.mjs
+          node ci/tc-seg-003.mjs
+
       - name: ZAP baseline sobre la web
         continue-on-error: true
         run: |
@@ -185,7 +208,7 @@ jobs:
   rendimiento:
     name: Eficiencia de desempeño (k6)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
 
@@ -198,20 +221,35 @@ jobs:
           cp .env.example .env
           docker compose up -d --build --wait
           docker compose exec -T app node dist/scripts/sembrar.js
-
-      - name: Carga provisional del catalogo (100 usuarios virtuales)
-        continue-on-error: true
-        run: |
+          docker compose exec -T app node dist/scripts/sembrar-carga.js
           mkdir -p reportes/k6
           chmod 777 reportes/k6
+
+      - name: TC_RES_001 (1 000 solicitudes por la butaca B-12)
+        continue-on-error: true
+        run: |
           docker run --rm --network host \
             -v "$PWD/k6:/scripts:ro" -v "$PWD/reportes/k6:/salida" \
-            -e URL_BASE=http://localhost:3000 grafana/k6 run \
-            --summary-export=/salida/k6-catalogo.json /scripts/carga-catalogo.js
+            -e URL_BASE=http://localhost:3000 \
+            -e CLAVE_COMPRADOR="$(grep -E '^SEMILLA_CLAVE_COMPRADOR=' .env | cut -d= -f2-)" \
+            grafana/k6 run --summary-export=/salida/k6-tc-res-001.json /scripts/tc-res-001.js
+
+      - name: Carga de apertura (100 usuarios virtuales)
+        continue-on-error: true
+        run: |
+          docker run --rm --network host \
+            -v "$PWD/k6:/scripts:ro" -v "$PWD/reportes/k6:/salida" \
+            -e URL_BASE=http://localhost:3000 \
+            -e CLAVE_COMPRADOR="$(grep -E '^SEMILLA_CLAVE_COMPRADOR=' .env | cut -d= -f2-)" \
+            grafana/k6 run --summary-export=/salida/k6-carga-apertura.json /scripts/carga-apertura.js
 
       - name: Resumen de rendimiento
         if: always()
         run: node ci/resumen-rendimiento.mjs
+
+      - name: Registros de la plataforma
+        if: always()
+        run: docker compose logs --no-color app procesador > reportes/app.log 2>&1 || true
 
       - name: Guardar reportes
         if: always()

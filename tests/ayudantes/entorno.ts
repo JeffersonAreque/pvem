@@ -1,12 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
-import { construirApp } from '../../src/app';
+import { construirApp, type Dependencias } from '../../src/app';
+import { ErrorProcesador } from '../../src/modulos/pago/clienteProcesador';
 import { aplicarMigraciones, CARPETA_MIGRACIONES } from '../../src/compartido/migrador';
 
 const URL_BD =
   process.env.DATABASE_URL_PRUEBAS ?? 'postgres://pvem:pvem@localhost:5433/pvem_pruebas';
 const URL_REDIS = process.env.REDIS_URL_PRUEBAS ?? 'redis://localhost:6379/1';
+export const KAFKA_PRUEBAS = process.env.KAFKA_BROKERS_PRUEBAS ?? 'localhost:9092';
 export const SECRETO_PRUEBAS = 'secreto-de-pruebas-con-al-menos-32-caracteres';
 
 export function crearPoolPruebas(): Pool {
@@ -17,8 +19,25 @@ export function crearRedisPruebas(): Redis {
   return new Redis(URL_REDIS, { maxRetriesPerRequest: 2 });
 }
 
-export function crearAppPruebas(bd: Pool, redis: Redis): Promise<FastifyInstance> {
-  return construirApp({ bd, redis, secretoSesion: SECRETO_PRUEBAS });
+// Por defecto el procesador no responde y las compras aprobadas no se publican;
+// las pruebas de pago y registro pasan sus propias implementaciones
+export function crearAppPruebas(
+  bd: Pool,
+  redis: Redis,
+  extra: Partial<Dependencias> = {},
+): Promise<FastifyInstance> {
+  return construirApp({
+    bd,
+    redis,
+    secretoSesion: SECRETO_PRUEBAS,
+    procesador: {
+      cobrar: async () => {
+        throw new ErrorProcesador('sin procesador en esta prueba');
+      },
+    },
+    publicador: { publicarCompra: async () => undefined },
+    ...extra,
+  });
 }
 
 // Deja la base de pruebas vacia y con el esquema vigente

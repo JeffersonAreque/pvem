@@ -5,22 +5,37 @@ Prototipo que implementa y verifica el Plan de Calidad de Software (SQP) del Cas
 Información (UNAMAD). El plan y su exposición están en [`docs/`](docs/).
 
 La evaluación de calidad está automatizada con GitHub Actions según ISO/IEC 25010:2023.
-En cada push y pull request se miden tres características y se publica una tabla con el
-resultado de cada criterio del SQP.
+En cada push a `main` o `develop`, en cada etiqueta de versión y en cada pull request se
+miden tres características y se publica una tabla con el resultado de cada criterio del SQP.
 
 ## Módulos
 
-| Código | Módulo                            | Estado en v0.1.0                              |
-| ------ | --------------------------------- | --------------------------------------------- |
-| ESP    | Sala de espera                    | v0.2.0                                        |
-| CAT    | Catálogo y butacas                | Implementado                                  |
-| RES    | Reserva temporal                  | v0.2.0                                        |
-| PAG    | Pago (procesador simulado)        | v0.2.0                                        |
-| REG    | Registro y emisión con Kafka      | v0.2.0                                        |
-| ADM    | Administración e inicio de sesión | Implementado (eventos, aforos, zonas y roles) |
+| Código | Módulo                            | Qué hace en el prototipo                                                               |
+| ------ | --------------------------------- | -------------------------------------------------------------------------------------- |
+| ESP    | Sala de espera                    | Cola por evento con cupo, posición actualizada cada 10 s y turno firmado de 15 minutos |
+| CAT    | Catálogo y butacas                | Eventos, zonas y mapa de butacas (disponible, reservada, vendida) con caché en Redis   |
+| RES    | Reserva temporal                  | `POST /api/v1/reservas` en Redis, con máximo de butacas por comprador                  |
+| PAG    | Pago (procesador simulado)        | Clave de idempotencia, tiempo límite de 10 s, reintento seguro y circuit breaker       |
+| REG    | Registro y emisión con Kafka      | Consumidor que guarda la compra, emite la entrada y su código QR                       |
+| ADM    | Administración e inicio de sesión | Eventos, aforos, zonas y roles                                                         |
+
+El procesador de pagos simulado (`src/procesador`) corre como servicio aparte, con latencia
+configurable y un modo "caído". La plataforma solo guarda su token y los últimos cuatro
+dígitos, nunca el número de tarjeta (RNF-16). Tarjeta de prueba aprobada:
+4111 1111 1111 1111; las que terminan en 0002 se rechazan por fondos insuficientes.
 
 El WAF y el reCAPTCHA de la sala de espera son infraestructura de preproducción y quedan
 fuera del prototipo.
+
+### Defectos conocidos de v0.2.0
+
+Se dejan a propósito para que el pipeline los detecte, como plantea el SQP:
+
+- DEF-2026-0007: la reserva consulta y luego escribe (sección 4.4 del SQP), sin `NX` ni
+  expiración. Con solicitudes simultáneas varios compradores obtienen la misma butaca;
+  lo detecta TC_RES_001. Se corrige en v0.2.1.
+- La reserva no exige el turno de la sala de espera (RNF-11); lo detecta TC_SEG_001.
+  Se corrige en v0.3.0 junto con los hallazgos de ZAP.
 
 ## Requisitos
 
@@ -33,25 +48,29 @@ fuera del prototipo.
 cp .env.example .env          # cambiar las claves de ejemplo
 docker compose up -d --build --wait
 docker compose exec app node dist/scripts/sembrar.js
+docker compose exec app node dist/scripts/sembrar-carga.js   # solo para las pruebas de carga
 ```
 
 La plataforma queda en http://localhost:3000. Los datos de ejemplo crean tres eventos con
 las zonas Occidente, Oriente, Norte y Sur (200 butacas cada una) y dos usuarios:
 `admin@pvem.pe` y `comprador@pvem.pe`, con las claves definidas en `.env`.
 
-PostgreSQL se publica en el puerto 5433 y Redis en el 6379, ambos solo en `127.0.0.1`.
+Compose levanta PostgreSQL, Redis, Kafka (un nodo KRaft), el procesador simulado y la
+plataforma. PostgreSQL (5433), Redis (6379), Kafka (9092) y el procesador (4000) se
+publican solo en `127.0.0.1`.
 
 ## Pruebas
 
 ```bash
 npm ci
-docker compose up -d --wait postgres redis
+docker compose up -d --wait postgres redis kafka
 npm run lint && npm run formato && npm run tipos
 npm run test:cobertura        # Jest: unitarias e integración
 npm run e2e                   # Playwright: requiere la plataforma levantada
 ```
 
 Las pruebas de integración usan la base `pvem_pruebas` y la reinician en cada ejecución.
+Las de registro publican y consumen mensajes reales en Kafka.
 
 ## Pipeline de calidad
 
@@ -64,6 +83,11 @@ artefactos y falla cuando no se cumple un criterio.
 | mantenibilidad | Mantenibilidad (capacidad de prueba, modificabilidad) | ESLint, Prettier, tsc, Jest con cobertura, SonarQube Cloud, Playwright | CE-QA-01, CE-QA-02, CE-QA-03, RNF-14 |
 | seguridad      | Seguridad                                             | `npm audit`, OWASP ZAP baseline y escaneo de API                       | CE-QA-03, RNF-11, RNF-16, CS-PRE-03  |
 | rendimiento    | Eficiencia de desempeño                               | k6                                                                     | RNF-01, RNF-02, RNF-03 (TC_RES_001)  |
+
+El job de rendimiento ejecuta TC_RES_001 (1 000 compradores que reservan la butaca B-12 de
+Occidente en el mismo instante) y la carga de apertura (100 compradores durante 30 s). El de
+seguridad agrega TC_SEG_001 (reservar sin turno) y TC_SEG_003 (buscar el número de la
+tarjeta de prueba en la base de datos y en los registros tras una compra).
 
 Las reglas de ZAP que hacen fallar el job están en [`.zap/rules.tsv`](.zap/rules.tsv):
 cabeceras CSP, X-Frame-Options y X-Content-Type-Options, cookies sin HttpOnly o SameSite y

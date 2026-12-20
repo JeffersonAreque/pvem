@@ -9,12 +9,23 @@ import { registrarManejoErrores } from './compartido/errores';
 import { rutasSalud } from './compartido/salud';
 import { rutasAdministracion } from './modulos/administracion/rutas';
 import { rutasCatalogo } from './modulos/catalogo/rutas';
+import { rutasEspera } from './modulos/espera/rutas';
+import type { ClienteProcesador } from './modulos/pago/clienteProcesador';
+import { rutasPago } from './modulos/pago/rutas';
+import type { PublicadorCompras } from './modulos/registro/publicador';
+import { rutasRegistro } from './modulos/registro/rutas';
+import { rutasReserva } from './modulos/reserva/rutas';
 
 export interface Dependencias {
   bd: Pool;
   redis: Redis;
   secretoSesion: string;
+  procesador: ClienteProcesador;
+  publicador: PublicadorCompras;
+  cupoSalaEspera?: number;
 }
+
+const CUPO_POR_DEFECTO = 1000;
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -25,7 +36,7 @@ declare module 'fastify' {
 
 async function registrarDocumentacion(app: FastifyInstance): Promise<void> {
   await app.register(swagger, {
-    openapi: { info: { title: 'API PVEM', version: '0.1.0' } },
+    openapi: { info: { title: 'API PVEM', version: '0.2.0' } },
   });
   // Especificacion que usa ZAP para el escaneo de la API
   app.get('/api/v1/openapi.json', { schema: { hide: true } }, async () => app.swagger());
@@ -44,5 +55,13 @@ export async function construirApp(dependencias: Dependencias): Promise<FastifyI
   await app.register(rutasSalud);
   await app.register(rutasCatalogo);
   await app.register(rutasAdministracion);
+  await app.register(rutasEspera, {
+    secreto: dependencias.secretoSesion,
+    cupo: dependencias.cupoSalaEspera ?? CUPO_POR_DEFECTO,
+  });
+  await app.register(rutasReserva);
+  const { bd, redis, procesador, publicador } = dependencias;
+  await app.register(rutasPago, { bd, redis, procesador, publicador });
+  await app.register(rutasRegistro);
   return app;
 }
