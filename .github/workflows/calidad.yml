@@ -26,6 +26,11 @@ jobs:
     name: Mantenibilidad (Jest, cobertura, SonarQube Cloud)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Las corridas de main y de la etiqueta analizan el mismo commit en Sonar, que rechaza un
+    # informe mas antiguo que el ultimo procesado (DEF-2026-0016): van una tras otra, sin cancelar
+    concurrency:
+      group: sonar-${{ github.sha }}
+      cancel-in-progress: false
     services:
       postgres:
         image: postgres:16-alpine
