@@ -70,6 +70,14 @@ function mostrarMensaje(contenedor, texto, tipo) {
   contenedor.className = `mensaje ${tipo}`;
 }
 
+// Punto de entrada de cada pagina: un error no previsto se muestra en lugar de perderse
+function iniciarPagina(tarea) {
+  tarea().catch((error) => {
+    const contenedor = document.getElementById('mensaje');
+    if (contenedor) mostrarMensaje(contenedor, error.message, 'error');
+  });
+}
+
 async function pintarSesion() {
   const zona = document.getElementById('sesion');
   if (!zona) return null;

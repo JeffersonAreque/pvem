@@ -71,5 +71,5 @@ async function cargarEvento() {
   }
 }
 
-pintarSesion();
-cargarEvento();
+iniciarPagina(pintarSesion);
+iniciarPagina(cargarEvento);

@@ -28,4 +28,4 @@ document.getElementById('formulario').addEventListener('submit', async (evento) 
   }
 });
 
-pintarSesion();
+iniciarPagina(pintarSesion);

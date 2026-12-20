@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import type { Pool } from 'pg';
 import { aplicarMigraciones, CARPETA_MIGRACIONES } from '../../src/compartido/migrador';
 import { crearPoolPruebas, reiniciarBaseDatos } from '../ayudantes/entorno';
@@ -48,5 +51,22 @@ describe('aplicarMigraciones', () => {
         evento.rows[0].id,
       ]),
     ).rejects.toThrow(/precio_centimos/);
+  });
+
+  it('DEF-2026-0001: aplica las migraciones en el orden de su prefijo numerico', async () => {
+    const carpeta = await mkdtemp(path.join(tmpdir(), 'pvem-migraciones-'));
+    try {
+      // Se escriben en desorden; 010 depende de la tabla que crea 002
+      await writeFile(path.join(carpeta, '010_datos.sql'), 'INSERT INTO orden_prueba VALUES (1);');
+      await writeFile(path.join(carpeta, '002_tabla.sql'), 'CREATE TABLE orden_prueba (n INT);');
+      await writeFile(path.join(carpeta, 'notas.txt'), 'no es una migracion');
+      await expect(aplicarMigraciones(pool, carpeta)).resolves.toEqual([
+        '002_tabla.sql',
+        '010_datos.sql',
+      ]);
+    } finally {
+      await pool.query('DROP TABLE IF EXISTS orden_prueba');
+      await rm(carpeta, { recursive: true, force: true });
+    }
   });
 });
