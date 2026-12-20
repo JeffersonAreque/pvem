@@ -6,6 +6,9 @@ export interface Configuracion {
   databaseUrl: string;
   redisUrl: string;
   secretoSesion: string;
+  kafkaBrokers: string;
+  urlProcesador: string;
+  cupoSalaEspera: number;
 }
 
 export function leerVariable(nombre: string, valorPorDefecto?: string): string {
@@ -23,5 +26,8 @@ export function cargarConfiguracion(): Configuracion {
     databaseUrl: leerVariable('DATABASE_URL'),
     redisUrl: leerVariable('REDIS_URL'),
     secretoSesion: leerVariable('SECRETO_SESION'),
+    kafkaBrokers: leerVariable('KAFKA_BROKERS', 'localhost:9092'),
+    urlProcesador: leerVariable('URL_PROCESADOR', 'http://localhost:4000'),
+    cupoSalaEspera: Number(leerVariable('CUPO_SALA_ESPERA', '1000')),
   };
 }

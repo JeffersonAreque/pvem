@@ -3,8 +3,12 @@
 # del job, guarda sus reportes como artefactos y falla si no cumple un criterio.
 name: calidad
 
+# Solo las ramas de integracion, los pull requests y las etiquetas de version;
+# las ramas feature se evaluan al abrir su pull request
 on:
   push:
+    branches: [main, develop]
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -41,6 +45,14 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 3s --health-retries 10
+      # Configuracion por defecto de la imagen: un nodo KRaft anunciado en localhost:9092
+      kafka:
+        image: apache/kafka:4.1.1
+        ports:
+          - 9092:9092
+        options: >-
+          --health-cmd "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092"
+          --health-interval 10s --health-timeout 10s --health-retries 12 --health-start-period 15s
     env:
       # Solo indica si existe el secreto; el token se entrega unicamente al paso de Sonar
       HAY_SONAR: ${{ secrets.SONAR_TOKEN != '' }}

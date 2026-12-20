@@ -7,6 +7,7 @@ import { aplicarMigraciones, CARPETA_MIGRACIONES } from '../../src/compartido/mi
 const URL_BD =
   process.env.DATABASE_URL_PRUEBAS ?? 'postgres://pvem:pvem@localhost:5433/pvem_pruebas';
 const URL_REDIS = process.env.REDIS_URL_PRUEBAS ?? 'redis://localhost:6379/1';
+export const KAFKA_PRUEBAS = process.env.KAFKA_BROKERS_PRUEBAS ?? 'localhost:9092';
 export const SECRETO_PRUEBAS = 'secreto-de-pruebas-con-al-menos-32-caracteres';
 
 export function crearPoolPruebas(): Pool {
