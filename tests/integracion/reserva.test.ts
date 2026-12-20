@@ -2,7 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import type Redis from 'ioredis';
 import type { Pool } from 'pg';
 import { sembrarDatos } from '../../src/compartido/semillas';
-import { claveReserva } from '../../src/modulos/reserva/servicio';
+import {
+  claveReserva,
+  claveReservasComprador,
+  TTL_RESERVA_SEG,
+} from '../../src/modulos/reserva/servicio';
 import {
   crearAppPruebas,
   crearPoolPruebas,
@@ -164,5 +168,82 @@ describe('reserva temporal (RES)', () => {
       payload: { eventoId, butacaId: 'B-12' },
     });
     expect(respuesta.statusCode).toBe(400);
+  });
+
+  describe('concurrencia y expiracion', () => {
+    const SIMULTANEOS = 30;
+    let otraZona: { id: string; codigo: string }[];
+    const sesiones: string[] = [];
+
+    beforeAll(async () => {
+      otraZona = (
+        await pool.query<{ id: string; codigo: string }>(
+          `SELECT b.id::text, b.codigo FROM butacas b JOIN zonas z ON z.id = b.zona_id
+           WHERE z.evento_id = $1 AND z.nombre = 'Oriente' ORDER BY b.fila, b.numero LIMIT 12`,
+          [eventoId],
+        )
+      ).rows;
+      for (let i = 0; i < SIMULTANEOS; i += 1) {
+        await crearComprador(pool, `simultaneo${i}@pvem.pe`, CLAVE);
+        sesiones.push(await iniciarSesion(app, `simultaneo${i}@pvem.pe`, CLAVE));
+      }
+    });
+
+    it('TC_RES_001: solicitudes simultaneas por la misma butaca dejan una sola reserva', async () => {
+      const respuestas = await Promise.all(
+        sesiones.map((cookie) => reservar(cookie, otraZona[0].id)),
+      );
+      const codigos = respuestas.map((r) => r.statusCode);
+      expect(codigos.filter((c) => c === 201)).toHaveLength(1);
+      expect(codigos.filter((c) => c === 409)).toHaveLength(SIMULTANEOS - 1);
+    });
+
+    it('DEF-2026-0005: un comprador no supera el maximo aunque reserve en paralelo', async () => {
+      const cookie = sesiones[1];
+      const respuestas = await Promise.all(
+        otraZona.slice(1, 11).map((butaca) => reservar(cookie, butaca.id)),
+      );
+      const exitosas = respuestas.filter((r) => r.statusCode === 201).length;
+      expect(exitosas).toBeGreaterThan(0);
+      expect(exitosas).toBeLessThanOrEqual(4);
+      const usuario = (
+        await app.inject({ method: 'GET', url: '/api/v1/sesiones/actual', headers: { cookie } })
+      ).json().usuario;
+      expect(await redis.scard(claveReservasComprador(eventoId, usuario.id))).toBe(exitosas);
+    });
+
+    it('TC_RES_002: la reserva expira a los 10 minutos y la butaca vuelve a estar libre', async () => {
+      const butaca = otraZona[11];
+      expect((await reservar(sesiones[2], butaca.id)).statusCode).toBe(201);
+      const ttl = await redis.ttl(claveReserva(eventoId, butaca.id));
+      expect(ttl).toBeGreaterThan(TTL_RESERVA_SEG - 5);
+      expect(ttl).toBeLessThanOrEqual(TTL_RESERVA_SEG);
+      // Se adelanta el vencimiento en lugar de esperar 10 minutos
+      await redis.pexpire(claveReserva(eventoId, butaca.id), 1);
+      await new Promise((resolver) => setTimeout(resolver, 20));
+      expect((await reservar(sesiones[3], butaca.id)).statusCode).toBe(201);
+      const lista = await app.inject({
+        method: 'GET',
+        url: `/api/v1/reservas?eventoId=${eventoId}`,
+        headers: { cookie: sesiones[2] },
+      });
+      expect(lista.json().reservas).toHaveLength(0);
+    });
+
+    it('una reserva vencida no cuenta para el maximo del comprador', async () => {
+      const cookie = sesiones[4];
+      const libres = (
+        await pool.query<{ id: string }>(
+          `SELECT b.id::text FROM butacas b JOIN zonas z ON z.id = b.zona_id
+           WHERE z.evento_id = $1 AND z.nombre = 'Norte' ORDER BY b.fila, b.numero LIMIT 5`,
+          [eventoId],
+        )
+      ).rows;
+      for (const butaca of libres.slice(0, 4)) {
+        expect((await reservar(cookie, butaca.id)).statusCode).toBe(201);
+      }
+      await redis.del(claveReserva(eventoId, libres[0].id));
+      expect((await reservar(cookie, libres[4].id)).statusCode).toBe(201);
+    });
   });
 });

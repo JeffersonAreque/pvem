@@ -36,7 +36,7 @@ declare module 'fastify' {
 
 async function registrarDocumentacion(app: FastifyInstance): Promise<void> {
   await app.register(swagger, {
-    openapi: { info: { title: 'API PVEM', version: '0.2.0' } },
+    openapi: { info: { title: 'API PVEM', version: '0.2.1' } },
   });
   // Especificacion que usa ZAP para el escaneo de la API
   app.get('/api/v1/openapi.json', { schema: { hide: true } }, async () => app.swagger());
