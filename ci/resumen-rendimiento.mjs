@@ -29,18 +29,23 @@ function filasApertura() {
   const fallidas = apertura.metrics['http_req_failed{fase:carga}'];
   const error = fallidas.value;
   const solicitudes = fallidas.passes + fallidas.fails;
+  const exitosas = contador(apertura, 'reservas_exitosas');
+  const inesperadas = contador(apertura, 'respuestas_inesperadas');
+  // Sin reservas medidas los umbrales se cumplen en vacio: no es evidencia de RNF-01 ni RNF-02
+  const midio = solicitudes > 0 && exitosas > 0;
   return [
     [
       'RNF-02',
       `${titulo}: p95 de la reserva ≤ ${UMBRAL_P95_MS} ms`,
-      `${p95.toFixed(2)} ms`,
-      p95 <= UMBRAL_P95_MS ? CUMPLE : NO_CUMPLE,
+      midio ? `${p95.toFixed(2)} ms` : 'Sin reservas medidas',
+      midio && p95 <= UMBRAL_P95_MS ? CUMPLE : NO_CUMPLE,
     ],
     [
       'RNF-01',
       `${titulo}: tasa de error de servidor < 0,1 %`,
-      `${(error * 100).toFixed(3)} % de ${solicitudes} solicitudes`,
-      error < UMBRAL_ERROR ? CUMPLE : NO_CUMPLE,
+      `${(error * 100).toFixed(3)} % de ${solicitudes} solicitudes;` +
+        ` ${exitosas} reservas, ${inesperadas} respuestas inesperadas`,
+      midio && error < UMBRAL_ERROR && inesperadas === 0 ? CUMPLE : NO_CUMPLE,
     ],
   ];
 }

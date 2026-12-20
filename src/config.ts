@@ -9,6 +9,8 @@ export interface Configuracion {
   kafkaBrokers: string;
   urlProcesador: string;
   cupoSalaEspera: number;
+  // false o las IP / CIDR del proxy; nunca "todos", que permitiria falsificar X-Forwarded-For
+  confiarProxy: string | false;
 }
 
 export function leerVariable(nombre: string, valorPorDefecto?: string): string {
@@ -17,6 +19,17 @@ export function leerVariable(nombre: string, valorPorDefecto?: string): string {
     throw new Error(`Falta la variable de entorno ${nombre}`);
   }
   return valor;
+}
+
+export function leerProxy(valor: string): string | false {
+  const limpio = valor.trim();
+  if (limpio === '' || limpio === 'false') {
+    return false;
+  }
+  if (limpio === 'true' || limpio === '*') {
+    throw new Error('CONFIAR_PROXY debe ser la IP o el CIDR del proxy, no "true"');
+  }
+  return limpio;
 }
 
 export function cargarConfiguracion(): Configuracion {
@@ -29,5 +42,6 @@ export function cargarConfiguracion(): Configuracion {
     kafkaBrokers: leerVariable('KAFKA_BROKERS', 'localhost:9092'),
     urlProcesador: leerVariable('URL_PROCESADOR', 'http://localhost:4000'),
     cupoSalaEspera: Number(leerVariable('CUPO_SALA_ESPERA', '1000')),
+    confiarProxy: leerProxy(leerVariable('CONFIAR_PROXY', 'false')),
   };
 }

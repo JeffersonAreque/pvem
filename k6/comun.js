@@ -21,10 +21,33 @@ export function butacasDeZona(eventoId, zonaId) {
   return http.get(`${URL_BASE}/api/v1/eventos/${eventoId}/zonas/${zonaId}/butacas`).json();
 }
 
-function cookieDe(respuesta) {
+function cookieDe(respuesta, csrf) {
   const valor = respuesta.cookies.pvem_sesion && respuesta.cookies.pvem_sesion[0];
   if (!valor) throw new Error(`No se pudo iniciar sesion (HTTP ${respuesta.status})`);
-  return `pvem_sesion=${valor.value}`;
+  return `pvem_sesion=${valor.value}; ${csrf.cookie}`;
+}
+
+// El token CSRF de doble envio no depende de la sesion: uno sirve para todos los compradores.
+// Se pide una sola vez: si el almacen de cookies ya tiene el secreto, el servidor no lo
+// vuelve a enviar y la respuesta llega sin Set-Cookie.
+let csrfCompartido = null;
+
+function obtenerCsrf() {
+  if (!csrfCompartido) csrfCompartido = pedirCsrf();
+  return csrfCompartido;
+}
+
+function pedirCsrf() {
+  const respuesta = http.get(`${URL_BASE}/api/v1/csrf`, { jar: null });
+  const cookie = respuesta.cookies.pvem_csrf && respuesta.cookies.pvem_csrf[0];
+  if (!cookie) throw new Error(`No se obtuvo el token CSRF (HTTP ${respuesta.status})`);
+  return { cookie: `pvem_csrf=${cookie.value}`, token: respuesta.json('token') };
+}
+
+// Cada comprador simula un cliente distinto: la sala de espera limita las solicitudes por IP
+// y la plataforma toma la IP de X-Forwarded-For, como detras del WAF de preproduccion
+function ipDe(numero) {
+  return `10.20.${Math.floor(numero / 250)}.${(numero % 250) + 1}`;
 }
 
 function lote(desde, inicio, cantidad) {
@@ -36,7 +59,9 @@ function lote(desde, inicio, cantidad) {
 // Inicia sesion y entra a la sala de espera con cada comprador, en lotes paralelos
 export function prepararCompradores(desde, cantidad, eventoId) {
   const compradores = [];
-  const parametros = { headers: JSON_CABECERA, tags: { nombre: 'preparacion' } };
+  const csrf = obtenerCsrf();
+  const cabeceras = { ...JSON_CABECERA, Cookie: csrf.cookie, 'X-CSRF-Token': csrf.token };
+  const parametros = { headers: cabeceras, tags: { nombre: 'preparacion' }, jar: null };
   for (let inicio = 0; inicio < cantidad; inicio += LOTE) {
     const sesiones = http.batch(
       lote(desde, inicio, cantidad).map((n) => [
@@ -46,17 +71,26 @@ export function prepararCompradores(desde, cantidad, eventoId) {
         parametros,
       ]),
     );
-    const cookies = sesiones.map(cookieDe);
+    const numeros = lote(desde, inicio, cantidad);
+    const cookies = sesiones.map((sesion) => cookieDe(sesion, csrf));
     const colas = http.batch(
-      cookies.map((cookie) => [
+      cookies.map((cookie, i) => [
         'POST',
         `${URL_BASE}/api/v1/eventos/${eventoId}/cola`,
         null,
-        { headers: { Cookie: cookie }, tags: { nombre: 'preparacion' } },
+        {
+          headers: {
+            Cookie: cookie,
+            'X-CSRF-Token': csrf.token,
+            'X-Forwarded-For': ipDe(numeros[i]),
+          },
+          tags: { nombre: 'preparacion' },
+          jar: null,
+        },
       ]),
     );
     colas.forEach((cola, i) =>
-      compradores.push({ cookie: cookies[i], turno: cola.json('turno') || '' }),
+      compradores.push({ cookie: cookies[i], csrf: csrf.token, turno: cola.json('turno') || '' }),
     );
   }
   return compradores;
@@ -64,7 +98,12 @@ export function prepararCompradores(desde, cantidad, eventoId) {
 
 export function reservar(comprador, eventoId, butacaId, etiquetas = {}) {
   return http.post(`${URL_BASE}/api/v1/reservas`, JSON.stringify({ eventoId, butacaId }), {
-    headers: { ...JSON_CABECERA, Cookie: comprador.cookie, 'X-Turno': comprador.turno },
+    headers: {
+      ...JSON_CABECERA,
+      Cookie: comprador.cookie,
+      'X-CSRF-Token': comprador.csrf,
+      'X-Turno': comprador.turno,
+    },
     tags: { nombre: 'reserva', ...etiquetas },
     // Cada VU envia la sesion de su comprador; el almacen de cookies no debe mezclarlas
     jar: null,

@@ -13,7 +13,7 @@ describe('cliente del procesador (PAG)', () => {
 
   afterEach(() => procesador.controlar({ modo: 'normal', latenciaMs: 0 }));
 
-  afterAll(() => procesador.app.close());
+  afterAll(() => procesador.cerrar());
 
   it('cobra y devuelve el token del procesador', async () => {
     const cliente = crearClienteProcesador(procesador.url);

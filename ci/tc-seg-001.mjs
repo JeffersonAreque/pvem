@@ -9,11 +9,16 @@ const { eventoId, butacaId, codigo } = await butacaLibre(
   'Norte',
 );
 // Sin pasar por la cola y sin cabecera X-Turno
-const { codigo: http } = await pedir('/api/v1/reservas', {
+const { codigo: http, cuerpo } = await pedir('/api/v1/reservas', {
   method: 'POST',
   headers: { cookie },
   body: JSON.stringify({ eventoId, butacaId }),
 });
 mkdirSync('reportes', { recursive: true });
-writeFileSync('reportes/tc-seg-001.json', JSON.stringify({ butaca: codigo, codigoHttp: http }));
-console.log(`TC_SEG_001: reserva de ${codigo} sin turno respondio HTTP ${http}`);
+writeFileSync(
+  'reportes/tc-seg-001.json',
+  JSON.stringify({ butaca: codigo, codigoHttp: http, mensaje: cuerpo.error ?? '' }),
+);
+console.log(
+  `TC_SEG_001: reserva de ${codigo} sin turno respondio HTTP ${http} (${cuerpo.error ?? ''})`,
+);

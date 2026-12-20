@@ -1,9 +1,16 @@
 'use strict';
 
-// Solo rutas del mismo sitio: evita usar el parametro para redirigir a otro dominio
+// DEF-2026-0008: se resuelve la ruta con el mismo analizador del navegador y solo se acepta
+// si el origen sigue siendo este sitio. Se navega a la URL absoluta ya verificada: devolver
+// solo la ruta permitiria que "/.//otro-sitio" se volviera a leer como "//otro-sitio".
 function destino() {
   const volver = new URLSearchParams(window.location.search).get('volver') || '/';
-  return volver.startsWith('/') && !volver.startsWith('//') ? volver : '/';
+  try {
+    const url = new URL(volver, window.location.origin);
+    return url.origin === window.location.origin ? url.href : '/';
+  } catch {
+    return '/';
+  }
 }
 
 document.getElementById('formulario').addEventListener('submit', async (evento) => {

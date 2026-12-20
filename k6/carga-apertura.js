@@ -11,6 +11,8 @@ const COMPRADORES = 100;
 const PRIMER_COMPRADOR = 1001;
 const CARGA = { fase: 'carga' };
 const exitosas = new Counter('reservas_exitosas');
+// Un 403 o 400 no es error de servidor, pero indicaria que la compra no llega a la reserva
+const inesperadas = new Counter('respuestas_inesperadas');
 
 // Un 409 (butaca tomada o maximo alcanzado) es una respuesta valida del negocio, no un error
 http.setResponseCallback(http.expectedStatuses({ min: 200, max: 499 }));
@@ -24,6 +26,7 @@ export const options = {
     'http_req_duration{nombre:reserva}': ['p(95)<=300'],
     'http_req_failed{fase:carga}': ['rate<0.001'],
     reservas_exitosas: ['count>0'],
+    respuestas_inesperadas: ['count==0'],
   },
 };
 
@@ -61,4 +64,5 @@ export default function (datos) {
   const butaca = evento.butacas[Math.floor(Math.random() * evento.butacas.length)];
   const respuesta = reservar(comprador, evento.id, butaca, CARGA);
   if (respuesta.status === 201) exitosas.add(1);
+  else if (respuesta.status !== 409) inesperadas.add(1);
 }
