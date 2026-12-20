@@ -15,6 +15,8 @@ export interface ReservasComprador {
   totalCentimos: number;
 }
 
+const MENSAJE_MAXIMO = 'Alcanzo el maximo de butacas por comprador para este evento';
+
 export function claveReserva(eventoId: string, butacaId: string): string {
   return `reserva:${eventoId}:${butacaId}`;
 }
@@ -23,14 +25,35 @@ export function claveReservasComprador(eventoId: string, compradorId: string): s
   return `reservas:${eventoId}:${compradorId}`;
 }
 
-// INCORRECTO a proposito (DEF-2026-0007): consultar y luego escribir, como el ejemplo de la
-// seccion 4.4 del SQP. Dos solicitudes simultaneas pueden ver la butaca libre y quedarse ambas
-// con ella. Se corrige en v0.2.1 con la operacion atomica SET NX EX.
+// RNF-03 y RNF-10: la reserva expira sola a los 10 minutos
+export const TTL_RESERVA_SEG = 600;
+
+// CORRECTO (corrige DEF-2026-0007): operacion atomica, como el ejemplo de la seccion 4.4 del
+// SQP. Solo la primera solicitud obtiene la butaca.
 async function apartarButaca(redis: Redis, clave: string, compradorId: string): Promise<boolean> {
-  if (!(await redis.get(clave))) {
-    await redis.set(clave, compradorId); // sin NX ni expiracion
+  const resultado = await redis.set(clave, compradorId, 'EX', TTL_RESERVA_SEG, 'NX');
+  return resultado === 'OK';
+}
+
+// DEF-2026-0005: agregar y despues contar en una sola transaccion. Si se paso del maximo se
+// deshace; dos solicitudes simultaneas pueden rechazarse ambas, pero nunca se supera el limite.
+async function sumarAlComprador(
+  redis: Redis,
+  claves: { propias: string; reserva: string },
+  butacaId: string,
+  maximo: number,
+): Promise<boolean> {
+  const resultado = await redis
+    .multi()
+    .sadd(claves.propias, butacaId)
+    .scard(claves.propias)
+    .expire(claves.propias, TTL_RESERVA_SEG)
+    .exec();
+  const cantidad = Number(resultado?.[1]?.[1] ?? 0);
+  if (cantidad <= maximo) {
     return true;
   }
+  await redis.multi().srem(claves.propias, butacaId).del(claves.reserva).exec();
   return false;
 }
 
@@ -47,14 +70,21 @@ export async function reservarButaca(
   if (butaca.vendida) {
     throw new ErrorAplicacion(409, 'Butaca no disponible');
   }
-  const propias = claveReservasComprador(eventoId, compradorId);
-  if ((await redis.scard(propias)) >= butaca.maxButacasComprador) {
-    throw new ErrorAplicacion(409, 'Alcanzo el maximo de butacas por comprador para este evento');
+  // Descarta del conjunto las reservas vencidas antes de contar
+  const vigentes = await butacasDelComprador(redis, eventoId, compradorId);
+  if (vigentes.length >= butaca.maxButacasComprador) {
+    throw new ErrorAplicacion(409, MENSAJE_MAXIMO);
   }
-  if (!(await apartarButaca(redis, claveReserva(eventoId, butacaId), compradorId))) {
+  const claves = {
+    propias: claveReservasComprador(eventoId, compradorId),
+    reserva: claveReserva(eventoId, butacaId),
+  };
+  if (!(await apartarButaca(redis, claves.reserva, compradorId))) {
     throw new ErrorAplicacion(409, 'Butaca no disponible');
   }
-  await redis.sadd(propias, butacaId);
+  if (!(await sumarAlComprador(redis, claves, butacaId, butaca.maxButacasComprador))) {
+    throw new ErrorAplicacion(409, MENSAJE_MAXIMO);
+  }
   const { codigo, zona, precioCentimos } = butaca;
   return { butacaId, codigo, zona, precioCentimos };
 }
