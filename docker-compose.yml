@@ -83,8 +83,8 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgres://pvem:${POSTGRES_PASSWORD:-pvem}@postgres:5432/pvem
       REDIS_URL: redis://:${REDIS_CLAVE}@redis:6379/0
-      # El proxy o WAF de produccion entrega la IP real en X-Forwarded-For
-      CONFIAR_PROXY: 'true'
+      # IP o CIDR del proxy o WAF que entrega la IP real en X-Forwarded-For; false sin proxy
+      CONFIAR_PROXY: ${CONFIAR_PROXY:-false}
       KAFKA_BROKERS: kafka:19092
       URL_PROCESADOR: http://procesador:4000
       CUPO_SALA_ESPERA: ${CUPO_SALA_ESPERA:-1000}
@@ -92,7 +92,7 @@ services:
       SEMILLA_CLAVE_ADMINISTRADOR: ${SEMILLA_CLAVE_ADMINISTRADOR:?defina la clave en .env}
       SEMILLA_CLAVE_COMPRADOR: ${SEMILLA_CLAVE_COMPRADOR:?defina la clave en .env}
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     depends_on:
       postgres:
         condition: service_healthy

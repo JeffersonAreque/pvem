@@ -84,7 +84,8 @@ describe('seguridad de la plataforma (CS-PRE-03, RNF-11)', () => {
     app = await crearAppPruebas(pool, redis, {
       proteccionCsrf: true,
       cupoSalaEspera: 3,
-      confiarProxy: true,
+      // app.inject conecta desde 127.0.0.1, que hace de proxy en esta suite
+      confiarProxy: '127.0.0.1',
     });
     butacas = await butacasDeOccidente(pool, EVENTO, 3);
     eventoId = (butacas[0] as { eventoId: string; butacaId: string }).eventoId;
@@ -241,6 +242,28 @@ describe('seguridad de la plataforma (CS-PRE-03, RNF-11)', () => {
         headers: { cookie: cabeceraCookies(navegador), 'x-forwarded-for': '10.9.9.10' },
       });
       expect(otro.statusCode).toBe(200);
+    });
+
+    it('sin proxy de confianza ignora X-Forwarded-For y no se puede evadir el limite', async () => {
+      const directa = await crearAppPruebas(pool, redis, { cupoSalaEspera: 3 });
+      try {
+        await redis.del(...(await redis.keys('limite-cola:*')));
+        const cookie = cabeceraCookies(await compradorConSesion('directo@pvem.pe'));
+        const url = `/api/v1/eventos/${eventoId}/cola`;
+        const codigos: number[] = [];
+        for (let i = 0; i <= LIMITE_COLA_POR_MINUTO; i += 1) {
+          // Cada solicitud dice venir de una IP distinta
+          const respuesta = await directa.inject({
+            method: 'GET',
+            url,
+            headers: { cookie, 'x-forwarded-for': `10.7.0.${i}` },
+          });
+          codigos.push(respuesta.statusCode);
+        }
+        expect(codigos[LIMITE_COLA_POR_MINUTO]).toBe(429);
+      } finally {
+        await directa.close();
+      }
     });
   });
 });
