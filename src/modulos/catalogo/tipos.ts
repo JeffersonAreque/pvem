@@ -29,5 +29,5 @@ export interface Butaca {
   fila: string;
   numero: number;
   codigo: string;
-  estado: 'disponible';
+  estado: 'disponible' | 'reservada' | 'vendida';
 }

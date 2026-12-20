@@ -7,7 +7,12 @@ async function iniciar(): Promise<void> {
   const config = cargarConfiguracion();
   const bd = crearPool(config.databaseUrl);
   const redis = crearClienteRedis(config.redisUrl);
-  const app = await construirApp({ bd, redis, secretoSesion: config.secretoSesion });
+  const app = await construirApp({
+    bd,
+    redis,
+    secretoSesion: config.secretoSesion,
+    cupoSalaEspera: config.cupoSalaEspera,
+  });
   app.addHook('onClose', async () => {
     await bd.end();
     redis.disconnect();
