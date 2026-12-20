@@ -59,7 +59,7 @@ describe('pago (PAG)', () => {
 
   afterAll(async () => {
     await app?.close();
-    await procesador?.app.close();
+    await procesador?.cerrar();
     await pool.end();
     redis.disconnect();
   });

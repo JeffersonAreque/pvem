@@ -87,7 +87,7 @@ describe('registro y emision (REG)', () => {
     await consumidor?.disconnect();
     await productor?.disconnect();
     await app?.close();
-    await procesador?.app.close();
+    await procesador?.cerrar();
     await pool.end();
     redis.disconnect();
   });
