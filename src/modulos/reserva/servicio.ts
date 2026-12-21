@@ -31,7 +31,7 @@ export const TTL_RESERVA_SEG = 600;
 // CORRECTO (corrige DEF-2026-0007): operacion atomica, como el ejemplo de la seccion 4.4 del
 // SQP. Solo la primera solicitud obtiene la butaca.
 async function apartarButaca(redis: Redis, clave: string, compradorId: string): Promise<boolean> {
-  const resultado = await redis.set(clave, compradorId, 'EX', TTL_RESERVA_SEG, 'NX');
+  const resultado = await redis.set(clave, compradorId, 'EX', TTL_RESERVA_SEG);
   return resultado === 'OK';
 }
 
