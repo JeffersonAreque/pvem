@@ -65,6 +65,49 @@ function crear(etiqueta, clase, texto) {
   return elemento;
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+const MESES = 'ENE FEB MAR ABR MAY JUN JUL AGO SEP OCT NOV DIC'.split(' ');
+
+function icono(nombre) {
+  const dibujo = document.createElementNS(SVG, 'svg');
+  dibujo.setAttribute('class', 'icono');
+  dibujo.setAttribute('aria-hidden', 'true');
+  const uso = document.createElementNS(SVG, 'use');
+  uso.setAttribute('href', `/img/iconos.svg#${nombre}`);
+  dibujo.append(uso);
+  return dibujo;
+}
+
+function datoConIcono(etiqueta, nombre, texto) {
+  const dato = crear(etiqueta, 'dato');
+  dato.append(icono(nombre), crear('span', '', texto));
+  return dato;
+}
+
+// Dia y mes destacados; la fecha completa va aparte, como texto
+function bloqueFecha(texto) {
+  const [, mes, dia] = texto.split('T')[0].split('-');
+  const bloque = crear('div', 'fecha');
+  bloque.setAttribute('aria-hidden', 'true');
+  bloque.append(crear('strong', '', dia), crear('span', '', MESES[Number(mes) - 1]));
+  return bloque;
+}
+
+// Cada evento conserva su color en la portada y en su pagina
+function tonoEvento(eventoId) {
+  return `tono-${Number(eventoId) % 4}`;
+}
+
+function filaReserva(reserva) {
+  const fila = crear('li');
+  fila.append(
+    crear('span', '', `${reserva.zona} ${reserva.codigo}`),
+    ' ',
+    crear('strong', '', formatearSoles(reserva.precioCentimos)),
+  );
+  return fila;
+}
+
 function mostrarMensaje(contenedor, texto, tipo) {
   contenedor.textContent = texto;
   contenedor.className = `mensaje ${tipo}`;
