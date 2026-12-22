@@ -1,22 +1,84 @@
 <!doctype html>
+<!-- Adaptado de Reservita, Copyright (c) 2025 Bahaa Mohamed, licencia MIT -->
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mis entradas | PVEM</title>
+    <title>Mis entradas | Aforo</title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
+    <link rel="stylesheet" href="/css/compra.css" />
   </head>
   <body>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
-      <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
+      <a class="marca" href="/"
+        ><img src="/img/favicon.svg" alt="" width="32" height="32" />Aforo</a
+      >
+      <nav class="sesion" id="sesion" aria-label="Cuenta">
+        <a href="/ingresar.html">Ingresar</a>
+      </nav>
     </header>
-    <main>
-      <h1>Mis entradas</h1>
-      <p class="subtitulo">Presenta el código QR de cada entrada en el ingreso al recinto.</p>
+    <main class="contenido">
       <p id="mensaje" class="oculto" role="status"></p>
-      <div class="rejilla" id="entradas"></div>
+      <section class="panel confirmacion oculto" id="confirmacion" aria-labelledby="titulo-pago">
+        <span class="sello">
+          <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#visto" /></svg>
+        </span>
+        <h1 id="titulo-pago">Pago confirmado</h1>
+        <p class="nota">Tus entradas ya están emitidas. Guarda el código QR de cada una.</p>
+        <p class="operacion"><span>Número de pago</span><strong id="pago-numero"></strong></p>
+        <dl class="detalle-pago" id="detalle-pago"></dl>
+        <h2>
+          <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#entrada" /></svg>
+          Códigos QR
+        </h2>
+        <div class="codigos" id="codigos"></div>
+        <div class="acciones">
+          <a class="boton" href="/entradas.html">Ver mis entradas</a>
+          <a class="boton secundario" href="/">Ver más eventos</a>
+        </div>
+      </section>
+      <div id="tablero">
+        <section class="bienvenida" aria-labelledby="titulo-panel">
+          <span class="insignia">Mi cuenta</span>
+          <h1 id="titulo-panel">Hola<span id="saludo"></span></h1>
+          <p>Presenta el código QR de cada entrada en el ingreso al recinto.</p>
+          <a class="boton" href="/">Descubrir eventos</a>
+          <dl class="cifras">
+            <div>
+              <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#calendario" /></svg>
+              <dt>Eventos</dt>
+              <dd id="cifra-eventos">0</dd>
+            </div>
+            <div>
+              <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#entrada" /></svg>
+              <dt>Entradas</dt>
+              <dd id="cifra-entradas">0</dd>
+            </div>
+            <div>
+              <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#reloj" /></svg>
+              <dt>Por asistir</dt>
+              <dd id="cifra-proximas">0</dd>
+            </div>
+          </dl>
+        </section>
+        <section class="seccion" aria-labelledby="titulo-lista">
+          <div class="lista-cabecera">
+            <h2 id="titulo-lista">Mis entradas</h2>
+            <div class="filtros" role="group" aria-label="Filtrar entradas">
+              <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+              <button type="button" data-filtro="proximas" aria-pressed="false">Próximas</button>
+              <button type="button" data-filtro="pasadas" aria-pressed="false">Pasadas</button>
+            </div>
+          </div>
+          <div class="rejilla" id="entradas"></div>
+        </section>
+      </div>
     </main>
+    <footer class="pie">
+      <span>Aforo, venta de entradas. Prototipo académico PVEM.</span>
+      <span>Diseño basado en Reservita</span>
+    </footer>
     <script src="/js/comun.js"></script>
     <script src="/js/entradas.js"></script>
   </body>

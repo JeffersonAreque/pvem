@@ -1,57 +1,91 @@
 <!doctype html>
+<!-- Adaptado de Reservita, Copyright (c) 2025 Bahaa Mohamed, licencia MIT -->
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pago | PVEM</title>
+    <title>Pago | Aforo</title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
+    <link rel="stylesheet" href="/css/compra.css" />
   </head>
   <body>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
-      <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
+      <a class="marca" href="/"
+        ><img src="/img/favicon.svg" alt="" width="32" height="32" />Aforo</a
+      >
+      <nav class="sesion" id="sesion" aria-label="Cuenta">
+        <a href="/ingresar.html">Ingresar</a>
+      </nav>
     </header>
-    <main>
-      <p><a id="volver" href="/">&larr; Volver al evento</a></p>
-      <h1>Pago</h1>
+    <main class="contenido pago">
+      <a id="volver" href="/">&larr; Volver al evento</a>
+      <h1 class="titular">Pago</h1>
       <p id="mensaje" class="oculto" role="status"></p>
-      <section>
-        <h2>Resumen de la compra</h2>
-        <ul class="lista" id="resumen"></ul>
-        <p class="total">Total a pagar: <strong id="total"></strong></p>
-      </section>
-      <form class="formulario" id="formulario-pago" autocomplete="off">
-        <input type="hidden" name="_csrf" class="token-csrf" />
-        <label
-          >Número de tarjeta<input
-            name="numero"
-            inputmode="numeric"
-            pattern="[0-9 ]{13,23}"
-            autocomplete="cc-number"
-            required
-        /></label>
-        <label
-          >Vencimiento (MM/AA)<input
-            name="vencimiento"
-            pattern="(0[1-9]|1[0-2])/[0-9]{2}"
-            autocomplete="cc-exp"
-            required
-        /></label>
-        <label
-          >CVV<input
-            name="cvv"
-            inputmode="numeric"
-            pattern="[0-9]{3,4}"
-            autocomplete="cc-csc"
-            required
-        /></label>
-        <button class="boton" type="submit" id="pagar">Pagar</button>
-        <p class="aviso">
-          Procesador de pagos simulado: usa la tarjeta de prueba 4111 1111 1111 1111.
-        </p>
-      </form>
+      <div class="pago-columnas">
+        <form class="panel formulario" id="formulario-pago" autocomplete="off">
+          <h2>Datos de la tarjeta</h2>
+          <input type="hidden" name="_csrf" class="token-csrf" />
+          <div class="campo ancho">
+            <label for="numero">Número de tarjeta</label>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#tarjeta" /></svg>
+            <input
+              id="numero"
+              name="numero"
+              inputmode="numeric"
+              pattern="[0-9 ]{13,23}"
+              autocomplete="cc-number"
+              required
+            />
+          </div>
+          <div class="campo">
+            <label for="vencimiento">Vencimiento (MM/AA)</label>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#calendario" /></svg>
+            <input
+              id="vencimiento"
+              name="vencimiento"
+              pattern="(0[1-9]|1[0-2])/[0-9]{2}"
+              autocomplete="cc-exp"
+              required
+            />
+          </div>
+          <div class="campo">
+            <label for="cvv">CVV</label>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#candado" /></svg>
+            <input
+              id="cvv"
+              name="cvv"
+              inputmode="numeric"
+              pattern="[0-9]{3,4}"
+              autocomplete="cc-csc"
+              required
+            />
+          </div>
+          <button class="boton ancho" type="submit" id="pagar">Pagar</button>
+          <p class="nota ancho">
+            Procesador de pagos simulado: usa la tarjeta de prueba 4111 1111 1111 1111.
+          </p>
+        </form>
+        <section class="panel resumen" aria-labelledby="titulo-resumen">
+          <h2 id="titulo-resumen">Resumen de la compra</h2>
+          <p class="nota" id="resumen-evento"></p>
+          <p class="contador oculto" id="contador">
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#reloj" /></svg>
+            <span aria-hidden="true">Tu reserva vence en</span>
+            <strong id="contador-tiempo" aria-hidden="true"></strong>
+            <span class="solo-lector" id="contador-aviso" aria-live="polite"></span>
+          </p>
+          <ul class="lista" id="resumen"></ul>
+          <p class="total">Total a pagar: <strong id="total"></strong></p>
+        </section>
+      </div>
     </main>
+    <footer class="pie">
+      <span>Aforo, venta de entradas. Prototipo académico PVEM.</span>
+      <span>Diseño basado en Reservita</span>
+    </footer>
     <script src="/js/comun.js"></script>
+    <script src="/js/contador.js"></script>
     <script src="/js/pago.js"></script>
   </body>
 </html>
