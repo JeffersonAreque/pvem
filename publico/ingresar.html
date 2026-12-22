@@ -1,29 +1,57 @@
 <!doctype html>
+<!-- Adaptado de Reservita, Copyright (c) 2025 Bahaa Mohamed, licencia MIT -->
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ingresar | PVEM</title>
+    <title>Ingresar | Aforo</title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
+    <link rel="stylesheet" href="/css/compra.css" />
   </head>
   <body>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
-      <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
+      <a class="marca" href="/"
+        ><img src="/img/favicon.svg" alt="" width="32" height="32" />Aforo</a
+      >
+      <nav class="sesion" id="sesion" aria-label="Cuenta">
+        <a href="/ingresar.html">Ingresar</a>
+      </nav>
     </header>
-    <main>
-      <h1>Ingresar</h1>
-      <p class="subtitulo">Accede con tu correo y clave.</p>
-      <p id="mensaje" class="oculto" role="status"></p>
-      <form class="formulario" id="formulario">
-        <input type="hidden" name="_csrf" class="token-csrf" />
-        <label>Correo<input type="email" name="correo" autocomplete="username" required /></label>
-        <label
-          >Clave<input type="password" name="clave" autocomplete="current-password" required
-        /></label>
-        <button class="boton" type="submit">Ingresar</button>
-      </form>
+    <main class="contenido acceso">
+      <div class="panel">
+        <h1>Hola de nuevo</h1>
+        <p class="nota">Accede con tu correo y clave para comprar y ver tus entradas.</p>
+        <p id="mensaje" class="oculto" role="status"></p>
+        <form class="formulario" id="formulario">
+          <input type="hidden" name="_csrf" class="token-csrf" />
+          <div class="campo ancho">
+            <label for="correo">Correo</label>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#correo" /></svg>
+            <input id="correo" type="email" name="correo" autocomplete="username" required />
+          </div>
+          <div class="campo ancho">
+            <label for="clave">Clave</label>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#candado" /></svg>
+            <input
+              id="clave"
+              type="password"
+              name="clave"
+              autocomplete="current-password"
+              required
+            />
+            <button class="ver-clave" type="button" id="ver-clave" aria-controls="clave">
+              Mostrar
+            </button>
+          </div>
+          <button class="boton ancho" type="submit">Ingresar</button>
+        </form>
+      </div>
     </main>
+    <footer class="pie">
+      <span>Aforo, venta de entradas. Prototipo académico PVEM.</span>
+      <span>Diseño basado en Reservita</span>
+    </footer>
     <script src="/js/comun.js"></script>
     <script src="/js/ingresar.js"></script>
   </body>

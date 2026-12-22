@@ -28,4 +28,11 @@ document.getElementById('formulario').addEventListener('submit', async (evento) 
   }
 });
 
+document.getElementById('ver-clave').addEventListener('click', (evento) => {
+  const campo = document.getElementById('clave');
+  const oculta = campo.type === 'password';
+  campo.type = oculta ? 'text' : 'password';
+  evento.target.textContent = oculta ? 'Ocultar' : 'Mostrar';
+});
+
 iniciarPagina(pintarSesion);
