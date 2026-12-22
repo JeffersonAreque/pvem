@@ -13,6 +13,16 @@ function zona(nombre: NombreZona, precioCentimos: number): DatosZona {
   return { nombre, precioCentimos, cantidadFilas: 10, butacasPorFila: 20 };
 }
 
+// Precios en centimos de las cuatro zonas
+function zonas(occidente: number, oriente: number, norte: number, sur: number): DatosZona[] {
+  return [
+    zona('Occidente', occidente),
+    zona('Oriente', oriente),
+    zona('Norte', norte),
+    zona('Sur', sur),
+  ];
+}
+
 const ZONAS_ESTADIO: DatosZona[] = [
   zona('Occidente', 25000),
   zona('Oriente', 18000),
@@ -78,6 +88,54 @@ export const EVENTOS_EJEMPLO: DatosEvento[] = [
     fechaEvento: '2027-06-19T20:00:00-05:00',
     maxButacasComprador: 4,
     zonas: [zona('Occidente', 9000), zona('Oriente', 7000), zona('Norte', 4000), zona('Sur', 4000)],
+  },
+  {
+    nombre: 'Superclásico del Fútbol Peruano',
+    recinto: 'Estadio Nacional',
+    ciudad: 'Lima',
+    fechaEvento: '2027-07-24T20:00:00-05:00',
+    maxButacasComprador: 4,
+    zonas: zonas(28000, 20000, 9000, 9000),
+  },
+  {
+    nombre: 'Gala de Marinera Norteña',
+    recinto: 'Coliseo Gran Chimú',
+    ciudad: 'Trujillo',
+    fechaEvento: '2027-01-30T19:00:00-05:00',
+    maxButacasComprador: 4,
+    zonas: zonas(9000, 7000, 4000, 4000),
+  },
+  {
+    nombre: 'La Casa de Bernarda Alba',
+    recinto: 'Teatro La Plaza',
+    ciudad: 'Lima',
+    fechaEvento: '2027-03-12T20:00:00-05:00',
+    maxButacasComprador: 4,
+    zonas: zonas(11000, 8500, 5000, 5000),
+  },
+  {
+    nombre: 'Festival Amazónico de Música',
+    recinto: 'Plaza de Armas',
+    ciudad: 'Puerto Maldonado',
+    fechaEvento: '2027-06-26T18:00:00-05:00',
+    maxButacasComprador: 4,
+    zonas: zonas(6000, 4500, 2500, 2500),
+  },
+  {
+    nombre: 'Noche de Salsa del Callao',
+    recinto: 'Explanada del Callao',
+    ciudad: 'Callao',
+    fechaEvento: '2027-08-14T21:00:00-05:00',
+    maxButacasComprador: 4,
+    zonas: zonas(12000, 9000, 5000, 5000),
+  },
+  {
+    nombre: 'Concierto Sinfónico de Fiestas Patrias',
+    recinto: 'Gran Teatro Nacional',
+    ciudad: 'Lima',
+    fechaEvento: '2027-07-27T19:30:00-05:00',
+    maxButacasComprador: 4,
+    zonas: zonas(13000, 9500, 4500, 4500),
   },
 ];
 
