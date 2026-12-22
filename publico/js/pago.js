@@ -19,13 +19,7 @@ async function cargarResumen() {
   const { reservas, totalCentimos } = await pedir(
     `/api/v1/reservas?eventoId=${encodeURIComponent(eventoPago)}`,
   );
-  const lista = reservas.map((reserva) =>
-    crear(
-      'li',
-      '',
-      `${reserva.zona} ${reserva.codigo} · ${formatearSoles(reserva.precioCentimos)}`,
-    ),
-  );
+  const lista = reservas.map(filaReserva);
   document.getElementById('resumen').replaceChildren(...lista);
   document.getElementById('total').textContent = formatearSoles(totalCentimos);
   document.getElementById('pagar').disabled = reservas.length === 0;

@@ -4,53 +4,80 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pago | PVEM</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
   </head>
   <body>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
+      <a class="marca" href="/"
+        ><img class="logo" src="/img/logo.svg" alt="" width="36" height="36" />PVEM<span
+          >Venta de entradas</span
+        ></a
+      >
       <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
     </header>
-    <main>
-      <p><a id="volver" href="/">&larr; Volver al evento</a></p>
+    <main class="contenido">
+      <p class="volver"><a id="volver" href="/">&larr; Volver al evento</a></p>
       <h1>Pago</h1>
       <p id="mensaje" class="oculto" role="status"></p>
-      <section>
-        <h2>Resumen de la compra</h2>
-        <ul class="lista" id="resumen"></ul>
-        <p class="total">Total a pagar: <strong id="total"></strong></p>
-      </section>
-      <form class="formulario" id="formulario-pago" autocomplete="off">
-        <input type="hidden" name="_csrf" class="token-csrf" />
-        <label
-          >Número de tarjeta<input
-            name="numero"
-            inputmode="numeric"
-            pattern="[0-9 ]{13,23}"
-            autocomplete="cc-number"
-            required
-        /></label>
-        <label
-          >Vencimiento (MM/AA)<input
-            name="vencimiento"
-            pattern="(0[1-9]|1[0-2])/[0-9]{2}"
-            autocomplete="cc-exp"
-            required
-        /></label>
-        <label
-          >CVV<input
-            name="cvv"
-            inputmode="numeric"
-            pattern="[0-9]{3,4}"
-            autocomplete="cc-csc"
-            required
-        /></label>
-        <button class="boton" type="submit" id="pagar">Pagar</button>
-        <p class="aviso">
-          Procesador de pagos simulado: usa la tarjeta de prueba 4111 1111 1111 1111.
-        </p>
-      </form>
+      <div class="pago-rejilla">
+        <section class="tarjeta">
+          <h2>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#boleto"></use></svg
+            >Resumen de la compra
+          </h2>
+          <ul class="lista" id="resumen"></ul>
+          <p class="total"><span>Total a pagar</span> <strong id="total"></strong></p>
+          <p class="nota">
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#reloj"></use></svg>Tu
+            reserva dura 10 minutos
+          </p>
+        </section>
+        <form class="tarjeta formulario tarjeta-pago" id="formulario-pago" autocomplete="off">
+          <h2>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#candado"></use></svg
+            >Datos de la tarjeta
+          </h2>
+          <input type="hidden" name="_csrf" class="token-csrf" />
+          <label
+            >Número de tarjeta<input
+              name="numero"
+              placeholder="0000 0000 0000 0000"
+              inputmode="numeric"
+              pattern="[0-9 ]{13,23}"
+              autocomplete="cc-number"
+              required
+          /></label>
+          <label
+            >Vencimiento (MM/AA)<input
+              name="vencimiento"
+              placeholder="MM/AA"
+              pattern="(0[1-9]|1[0-2])/[0-9]{2}"
+              autocomplete="cc-exp"
+              required
+          /></label>
+          <label
+            >CVV<input
+              name="cvv"
+              placeholder="123"
+              inputmode="numeric"
+              pattern="[0-9]{3,4}"
+              autocomplete="cc-csc"
+              required
+          /></label>
+          <button class="boton" type="submit" id="pagar">Pagar</button>
+          <p class="nota neutra">
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#candado"></use></svg
+            ><span
+              >Procesador de pagos simulado: usa la tarjeta de prueba 4111 1111 1111 1111.</span
+            >
+          </p>
+        </form>
+      </div>
     </main>
+    <footer class="pie">
+      <p>PVEM · Venta de entradas. Prototipo académico con pagos simulados.</p>
+    </footer>
     <script src="/js/comun.js"></script>
     <script src="/js/pago.js"></script>
   </body>
