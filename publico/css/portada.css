@@ -405,7 +405,7 @@
 }
 .cierre-marca {
   padding: 3rem var(--margen) 1rem;
-  font-size: min(30vw, 28rem);
+  font-size: min(28.5vw, 28rem);
   font-weight: 600;
   line-height: 0.84;
   letter-spacing: -0.055em;
