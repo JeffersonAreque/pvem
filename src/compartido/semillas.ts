@@ -50,6 +50,35 @@ export const EVENTOS_EJEMPLO: DatosEvento[] = [
     maxButacasComprador: 4,
     zonas: ZONAS_ESTADIO,
   },
+  {
+    nombre: 'Noche de Cumbia Amazónica',
+    recinto: 'Coliseo Municipal',
+    ciudad: 'Puerto Maldonado',
+    fechaEvento: '2027-05-15T21:00:00-05:00',
+    maxButacasComprador: 4,
+    zonas: [zona('Occidente', 8000), zona('Oriente', 6000), zona('Norte', 3500), zona('Sur', 3500)],
+  },
+  {
+    nombre: 'El Lago de los Cisnes · Ballet Nacional',
+    recinto: 'Gran Teatro Nacional',
+    ciudad: 'Lima',
+    fechaEvento: '2027-06-05T19:30:00-05:00',
+    maxButacasComprador: 4,
+    zonas: [
+      zona('Occidente', 15000),
+      zona('Oriente', 11000),
+      zona('Norte', 6000),
+      zona('Sur', 6000),
+    ],
+  },
+  {
+    nombre: 'Gran Noche de Stand-up',
+    recinto: 'Teatro Municipal',
+    ciudad: 'Arequipa',
+    fechaEvento: '2027-06-19T20:00:00-05:00',
+    maxButacasComprador: 4,
+    zonas: [zona('Occidente', 9000), zona('Oriente', 7000), zona('Norte', 4000), zona('Sur', 4000)],
+  },
 ];
 
 async function sembrarEvento(pool: Pool, evento: DatosEvento): Promise<boolean> {

@@ -392,6 +392,18 @@ input:focus-visible {
 .tono-3 {
   --tono: #0369a1;
 }
+.tono-4 {
+  --tono: #be185d;
+}
+.tono-5 {
+  --tono: #15803d;
+}
+.tono-6 {
+  --tono: #7e22ce;
+}
+.tono-7 {
+  --tono: #b45309;
+}
 .evento {
   display: flex;
   flex-direction: column;

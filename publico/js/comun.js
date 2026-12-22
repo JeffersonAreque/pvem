@@ -95,7 +95,7 @@ function bloqueFecha(texto) {
 
 // Cada evento conserva su color en la portada y en su pagina
 function tonoEvento(eventoId) {
-  return `tono-${Number(eventoId) % 4}`;
+  return `tono-${Number(eventoId) % 8}`;
 }
 
 function filaReserva(reserva) {
