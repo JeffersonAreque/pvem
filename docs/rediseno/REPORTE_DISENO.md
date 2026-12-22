@@ -14,7 +14,7 @@ el backend, las rutas de la API y los tests quedaron igual.
 | Playwright | Cumple | 11 de 11, sin modificar los tests |
 | Accesibilidad (axe-core, WCAG 2.2 AA) | Cumple | 0 violaciones en 7 pantallas, a 1440 y 390 px |
 | CSP | Cumple | Ningún recurso bloqueado en el flujo completo |
-| Pipeline `calidad.yml` | PENDIENTE | PENDIENTE |
+| Pipeline `calidad.yml` | Cumple | Los tres jobs aprobados, ver abajo |
 
 Axe no mide texto sobre fotos, así que ese contraste se calculó con los píxeles del fondo. El
 peor caso fue 4,1:1 en un título grande (AA pide 3:1), y después se oscureció más esa foto. El
@@ -22,6 +22,18 @@ texto normal quedó siempre por encima de 4,5:1.
 
 Las pruebas locales usaron una base, un Redis lógico y un Kafka aparte. Los datos de la
 plataforma que estaba en marcha no se tocaron.
+
+### Pipeline
+
+[Corrida 51028465902](https://github.com/JeffersonAreque/pvem/actions/runs/51028465902) del
+[PR 18](https://github.com/JeffersonAreque/pvem/pull/18), 22 de diciembre de 2026. Evaluó todo el
+código del rediseño; el commit posterior solo agrega este apartado.
+
+| Job | Resultado | Detalle |
+| --- | --- | --- |
+| Mantenibilidad | Cumple | Jest 113 de 113, ramas 91,91 % (reserva 96,43 %, pago 90,38 %), Playwright 11 de 11, quality gate de Sonar aprobado con 0 hallazgos |
+| Seguridad | Cumple | 0 alertas en las seis reglas de ZAP, 0 vulnerabilidades críticas, TC_SEG_001 y TC_SEG_003 aprobados |
+| Rendimiento | Cumple | TC_RES_001: 1 reserva, 999 rechazos, 0 errores. Carga de apertura: p95 de 56,82 ms y 0 % de error |
 
 ## Decisiones
 
