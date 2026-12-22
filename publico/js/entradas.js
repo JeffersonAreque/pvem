@@ -1,18 +1,35 @@
 'use strict';
 
+function detalleEntrada(entrada) {
+  const detalle = crear('div', 'boleto-datos');
+  const ubicacion = crear('dl', 'ubicacion');
+  for (const [titulo, valor] of [
+    ['Zona', entrada.zona],
+    ['Butaca', entrada.butaca],
+  ]) {
+    const dato = crear('div');
+    dato.append(crear('dt', '', titulo), crear('dd', '', valor));
+    ubicacion.append(dato);
+  }
+  detalle.append(
+    crear('h2', '', entrada.evento),
+    datoConIcono('p', 'reloj', formatearFecha(entrada.fechaEvento)),
+    datoConIcono('p', 'lugar', entrada.recinto),
+    ubicacion,
+  );
+  return detalle;
+}
+
 function tarjetaEntrada(entrada) {
-  const tarjeta = crear('article', 'tarjeta entrada');
+  const tarjeta = crear('article', 'tarjeta boleto');
   const qr = crear('img', 'qr');
   qr.src = `/api/v1/entradas/${entrada.entradaId}/qr`;
   qr.alt = `Código QR de la entrada ${entrada.zona} ${entrada.butaca}`;
   qr.width = 160;
   qr.height = 160;
-  tarjeta.append(
-    crear('h2', '', entrada.evento),
-    crear('p', 'dato', `${entrada.recinto} · ${formatearFecha(entrada.fechaEvento)}`),
-    crear('p', 'precio', `Zona ${entrada.zona} · Butaca ${entrada.butaca}`),
-    qr,
-  );
+  const talon = crear('div', 'talon');
+  talon.append(qr, crear('span', 'estado publicado', 'Confirmada'));
+  tarjeta.append(detalleEntrada(entrada), talon);
   return tarjeta;
 }
 
