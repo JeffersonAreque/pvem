@@ -38,8 +38,17 @@ function filaEvento(evento) {
   return fila;
 }
 
+function pintarCifras(eventos) {
+  document.getElementById('cifra-total').textContent = String(eventos.length);
+  for (const estado of ['publicado', 'borrador', 'cerrado']) {
+    const cantidad = eventos.filter((evento) => evento.estado === estado).length;
+    document.getElementById(`cifra-${estado}`).textContent = String(cantidad);
+  }
+}
+
 async function cargarEventos() {
   const eventos = await pedir('/api/v1/administracion/eventos');
+  pintarCifras(eventos);
   document.getElementById('eventos').replaceChildren(...eventos.map(filaEvento));
 }
 
@@ -85,6 +94,28 @@ async function crearEvento(evento) {
   }
 }
 
+// En pantallas angostas el menu lateral se abre sobre el contenido
+function alternarMenu(abierto) {
+  document.body.classList.toggle('menu-abierto', abierto);
+  document.getElementById('alternar-menu').setAttribute('aria-expanded', String(abierto));
+}
+
+function prepararMenu() {
+  const boton = document.getElementById('alternar-menu');
+  boton.addEventListener('click', () => {
+    alternarMenu(!document.body.classList.contains('menu-abierto'));
+  });
+  document.getElementById('telon').addEventListener('click', () => alternarMenu(false));
+  document.querySelectorAll('.lateral nav a').forEach((enlace) => {
+    enlace.addEventListener('click', () => alternarMenu(false));
+  });
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Escape' || !document.body.classList.contains('menu-abierto')) return;
+    alternarMenu(false);
+    boton.focus();
+  });
+}
+
 async function iniciarPanel() {
   const usuario = await pintarSesion();
   if (!usuario || usuario.rol !== 'administrador') {
@@ -96,4 +127,5 @@ async function iniciarPanel() {
   await cargarEventos();
 }
 
+prepararMenu();
 iniciarPagina(iniciarPanel);

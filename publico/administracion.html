@@ -1,85 +1,198 @@
 <!doctype html>
+<!-- Adaptado de TailAdmin, Copyright (c) 2023 TailAdmin, licencia MIT -->
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Administración | PVEM</title>
+    <title>Administración | Aforo</title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
   </head>
-  <body>
-    <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
-      <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
-    </header>
-    <main>
-      <div id="panel" class="oculto">
-        <h1>Administración</h1>
-        <p class="subtitulo">Configura eventos, aforos y zonas, y controla su publicación.</p>
-        <p id="mensaje" class="oculto" role="status"></p>
-        <table>
-          <thead>
-            <tr>
-              <th>Evento</th>
-              <th>Recinto</th>
-              <th>Fecha</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="eventos"></tbody>
-        </table>
-        <section>
-          <h2>Nuevo evento</h2>
-          <form class="formulario ancho" id="nuevo-evento">
-            <input type="hidden" name="_csrf" class="token-csrf" />
-            <label>Nombre<input name="nombre" required minlength="2" maxlength="150" /></label>
-            <label>Recinto<input name="recinto" required minlength="2" maxlength="150" /></label>
-            <label>Ciudad<input name="ciudad" required minlength="2" maxlength="80" /></label>
-            <label>Fecha y hora<input type="datetime-local" name="fechaEvento" required /></label>
-            <label
-              >Máximo de butacas por comprador<input
-                type="number"
-                name="maxButacasComprador"
-                min="1"
-                max="10"
-                value="4"
-                required
-            /></label>
-            <label
-              >Filas por zona<input
-                type="number"
-                name="cantidadFilas"
-                min="1"
-                max="26"
-                value="10"
-                required
-            /></label>
-            <label
-              >Butacas por fila<input
-                type="number"
-                name="butacasPorFila"
-                min="1"
-                max="50"
-                value="20"
-                required
-            /></label>
-            <label
-              >Precio Occidente (S/)<input type="number" name="precioOccidente" min="1" step="0.01"
-            /></label>
-            <label
-              >Precio Oriente (S/)<input type="number" name="precioOriente" min="1" step="0.01"
-            /></label>
-            <label
-              >Precio Norte (S/)<input type="number" name="precioNorte" min="1" step="0.01"
-            /></label>
-            <label
-              >Precio Sur (S/)<input type="number" name="precioSur" min="1" step="0.01"
-            /></label>
-            <div><button class="boton" type="submit">Crear evento en borrador</button></div>
-          </form>
-        </section>
-      </div>
-    </main>
+  <body class="admin">
+    <a class="saltar" href="#panel">Ir al contenido</a>
+    <aside class="lateral" id="lateral">
+      <a class="marca" href="/"
+        ><img src="/img/favicon.svg" alt="" width="32" height="32" />Aforo</a
+      >
+      <nav aria-label="Panel">
+        <p>Menú</p>
+        <a class="activo" href="#lista-eventos"
+          ><svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#calendario" /></svg
+          >Eventos</a
+        >
+        <a href="#crear-evento"
+          ><svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#mas" /></svg>Nuevo
+          evento</a
+        >
+        <a href="/"
+          ><svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#sitio" /></svg>Ver el
+          sitio</a
+        >
+      </nav>
+    </aside>
+    <div class="telon" id="telon"></div>
+    <div class="area">
+      <header class="barra">
+        <button
+          class="alternar"
+          type="button"
+          id="alternar-menu"
+          aria-controls="lateral"
+          aria-expanded="false"
+        >
+          <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#menu" /></svg
+          ><span class="solo-lector">Menú</span>
+        </button>
+        <nav class="sesion" id="sesion" aria-label="Cuenta">
+          <a href="/ingresar.html">Ingresar</a>
+        </nav>
+      </header>
+      <main>
+        <div id="panel" class="oculto">
+          <h1>Administración</h1>
+          <p class="nota">Configura eventos, aforos y zonas, y controla su publicación.</p>
+          <p id="mensaje" class="oculto" role="status"></p>
+          <dl class="metricas">
+            <div>
+              <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#calendario" /></svg>
+              <dt>Eventos</dt>
+              <dd id="cifra-total">0</dd>
+            </div>
+            <div>
+              <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#entrada" /></svg>
+              <dt>A la venta</dt>
+              <dd id="cifra-publicado">0</dd>
+            </div>
+            <div>
+              <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#borrador" /></svg>
+              <dt>En borrador</dt>
+              <dd id="cifra-borrador">0</dd>
+            </div>
+            <div>
+              <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#candado" /></svg>
+              <dt>Venta cerrada</dt>
+              <dd id="cifra-cerrado">0</dd>
+            </div>
+          </dl>
+          <section class="tarjeta" id="lista-eventos" aria-labelledby="titulo-lista">
+            <h2 id="titulo-lista">Eventos</h2>
+            <div class="tabla-marco">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Evento</th>
+                    <th scope="col">Recinto</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="eventos"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="tarjeta" id="crear-evento" aria-labelledby="titulo-nuevo">
+            <h2 id="titulo-nuevo">Nuevo evento</h2>
+            <form id="nuevo-evento">
+              <input type="hidden" name="_csrf" class="token-csrf" />
+              <fieldset>
+                <legend>Datos del evento</legend>
+                <div class="campo ancho">
+                  <label for="nombre">Nombre</label
+                  ><input id="nombre" name="nombre" required minlength="2" maxlength="150" />
+                </div>
+                <div class="campo">
+                  <label for="recinto">Recinto</label
+                  ><input id="recinto" name="recinto" required minlength="2" maxlength="150" />
+                </div>
+                <div class="campo">
+                  <label for="ciudad">Ciudad</label
+                  ><input id="ciudad" name="ciudad" required minlength="2" maxlength="80" />
+                </div>
+                <div class="campo">
+                  <label for="fechaEvento">Fecha y hora</label
+                  ><input id="fechaEvento" name="fechaEvento" type="datetime-local" required />
+                </div>
+                <div class="campo">
+                  <label for="maxButacasComprador">Máximo de butacas por comprador</label
+                  ><input
+                    id="maxButacasComprador"
+                    name="maxButacasComprador"
+                    type="number"
+                    min="1"
+                    max="10"
+                    value="4"
+                    required
+                  />
+                </div>
+                <div class="campo">
+                  <label for="cantidadFilas">Filas por zona</label
+                  ><input
+                    id="cantidadFilas"
+                    name="cantidadFilas"
+                    type="number"
+                    min="1"
+                    max="26"
+                    value="10"
+                    required
+                  />
+                </div>
+                <div class="campo">
+                  <label for="butacasPorFila">Butacas por fila</label
+                  ><input
+                    id="butacasPorFila"
+                    name="butacasPorFila"
+                    type="number"
+                    min="1"
+                    max="50"
+                    value="20"
+                    required
+                  />
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Precio por zona</legend>
+                <p class="nota ancho">Deja vacío el precio de las zonas que no se venden.</p>
+                <div class="campo">
+                  <label for="precioOccidente">Precio Occidente (S/)</label
+                  ><input
+                    id="precioOccidente"
+                    name="precioOccidente"
+                    type="number"
+                    min="1"
+                    step="0.01"
+                  />
+                </div>
+                <div class="campo">
+                  <label for="precioOriente">Precio Oriente (S/)</label
+                  ><input
+                    id="precioOriente"
+                    name="precioOriente"
+                    type="number"
+                    min="1"
+                    step="0.01"
+                  />
+                </div>
+                <div class="campo">
+                  <label for="precioNorte">Precio Norte (S/)</label
+                  ><input id="precioNorte" name="precioNorte" type="number" min="1" step="0.01" />
+                </div>
+                <div class="campo">
+                  <label for="precioSur">Precio Sur (S/)</label
+                  ><input id="precioSur" name="precioSur" type="number" min="1" step="0.01" />
+                </div>
+              </fieldset>
+              <button class="boton" type="submit">Crear evento en borrador</button>
+            </form>
+          </section>
+        </div>
+      </main>
+      <footer class="pie">
+        <span>Aforo, venta de entradas. Prototipo académico PVEM.</span>
+        <span>Panel basado en TailAdmin</span>
+      </footer>
+    </div>
     <script src="/js/comun.js"></script>
     <script src="/js/administracion.js"></script>
   </body>

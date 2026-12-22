@@ -14,6 +14,23 @@ function clavePago() {
   return clave;
 }
 
+// Datos que muestra la confirmacion en /entradas.html; nunca incluye los de la tarjeta
+const compraActual = { evento: '', butacas: [] };
+
+async function cargarNombreEvento() {
+  const evento = await pedir(`/api/v1/eventos/${encodeURIComponent(eventoPago)}`);
+  compraActual.evento = evento.nombre;
+  document.getElementById('resumen-evento').textContent =
+    `${evento.nombre} · ${evento.recinto} · ${formatearFecha(evento.fechaEvento)}`;
+}
+
+function guardarConfirmacion(pago) {
+  sessionStorage.setItem(
+    'pvem_confirmacion',
+    JSON.stringify({ ...compraActual, pagoId: pago.pagoId, montoCentimos: pago.montoCentimos }),
+  );
+}
+
 async function cargarResumen() {
   document.getElementById('volver').href = `/evento.html?id=${encodeURIComponent(eventoPago)}`;
   const { reservas, totalCentimos } = await pedir(
@@ -26,9 +43,14 @@ async function cargarResumen() {
       `${reserva.zona} ${reserva.codigo} · ${formatearSoles(reserva.precioCentimos)}`,
     ),
   );
+  compraActual.butacas = reservas.map((reserva) => `${reserva.zona} ${reserva.codigo}`);
   document.getElementById('resumen').replaceChildren(...lista);
   document.getElementById('total').textContent = formatearSoles(totalCentimos);
   document.getElementById('pagar').disabled = reservas.length === 0;
+  iniciarContador(eventoPago, reservas, () => {
+    mostrarMensaje(mensajePago, 'Venció el tiempo de una reserva.', 'error');
+    cargarResumen().catch((error) => mostrarMensaje(mensajePago, error.message, 'error'));
+  });
 }
 
 async function esperarConfirmacion(pagoId) {
@@ -36,6 +58,7 @@ async function esperarConfirmacion(pagoId) {
     const pago = await pedir(`/api/v1/pagos/${pagoId}`);
     if (pago.estado === 'confirmado') {
       sessionStorage.removeItem(CLAVE_ALMACEN);
+      guardarConfirmacion(pago);
       window.location.href = '/entradas.html';
       return;
     }
@@ -93,4 +116,5 @@ document.getElementById('formulario-pago').addEventListener('submit', (evento) =
 });
 
 pintarSesion().catch(() => undefined);
+cargarNombreEvento().catch(() => undefined);
 cargarResumen().catch((error) => mostrarMensaje(mensajePago, error.message, 'error'));

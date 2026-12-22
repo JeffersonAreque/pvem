@@ -65,6 +65,26 @@ function crear(etiqueta, clase, texto) {
   return elemento;
 }
 
+// Referencia a un simbolo de /img/iconos.svg; es decorativo, el texto va aparte
+function icono(nombre) {
+  const espacio = 'http://www.w3.org/2000/svg';
+  const dibujo = document.createElementNS(espacio, 'svg');
+  dibujo.setAttribute('class', 'icono');
+  dibujo.setAttribute('aria-hidden', 'true');
+  const uso = document.createElementNS(espacio, 'use');
+  uso.setAttribute('href', `/img/iconos.svg#${nombre}`);
+  dibujo.append(uso);
+  return dibujo;
+}
+
+const CANTIDAD_FOTOS = 4;
+
+// El catalogo no guarda imagenes: a cada evento le toca siempre la misma foto
+function fotoEvento(eventoId, variante = '') {
+  const numero = Math.max(Number(eventoId) || 1, 1);
+  return `/img/publico-${((numero - 1) % CANTIDAD_FOTOS) + 1}${variante}.webp`;
+}
+
 function mostrarMensaje(contenedor, texto, tipo) {
   contenedor.textContent = texto;
   contenedor.className = `mensaje ${tipo}`;

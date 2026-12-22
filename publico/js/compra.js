@@ -37,6 +37,7 @@ async function reservarButaca(butaca) {
     headers: { 'X-Turno': compra.turno },
     body: JSON.stringify({ eventoId, butacaId: butaca.id }),
   });
+  anotarVencimiento(eventoId, butaca.id);
   avisoCompra(`Butaca ${butaca.codigo} reservada.`, 'exito');
   await pintarReservas();
   await refrescarZona();
@@ -56,10 +57,26 @@ async function pintarReservas() {
   document.getElementById('total-reservas').textContent = formatearSoles(totalCentimos);
   document.getElementById('ir-pagar').href = `/pago.html?evento=${encodeURIComponent(eventoId)}`;
   document.getElementById('mis-reservas').classList.toggle('oculto', reservas.length === 0);
+  iniciarContador(eventoId, reservas, () => {
+    reservaVencida().catch((error) => avisoCompra(error.message, 'error'));
+  });
+}
+
+async function reservaVencida() {
+  avisoCompra('Venció el tiempo de una reserva y la butaca quedó libre.', 'error');
+  await pintarReservas();
+  await refrescarZona();
+}
+
+// Numero grande de la fila; el lector de pantalla usa el texto de #estado-cola
+function pintarPosicion(estado) {
+  document.getElementById('posicion').classList.toggle('oculto', estado.admitido);
+  document.getElementById('posicion-numero').textContent = estado.posicion ?? '';
 }
 
 function pintarCola(estado) {
   const texto = document.getElementById('estado-cola');
+  pintarPosicion(estado);
   compra.admitido = estado.admitido;
   if (estado.admitido) {
     compra.turno = estado.turno;
@@ -69,7 +86,9 @@ function pintarCola(estado) {
     return;
   }
   // RNF-12: la posicion se actualiza sola cada pocos segundos
-  texto.textContent = `Estás en la sala de espera. Posición: ${estado.posicion}. Se actualiza cada ${estado.actualizarEnSeg} s.`;
+  const espera = `Estás en la sala de espera. Posición: ${estado.posicion}. Se actualiza cada ${estado.actualizarEnSeg} s.`;
+  // Solo se reescribe si cambia, para que aria-live no repita la misma posicion
+  if (texto.textContent !== espera) texto.textContent = espera;
   compra.temporizador = setTimeout(() => {
     consultarCola().catch((error) => avisoCompra(error.message, 'error'));
   }, estado.actualizarEnSeg * 1000);
