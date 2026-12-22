@@ -29,11 +29,21 @@ async function verZona(zona) {
   const butacas = await pedir(`/api/v1/eventos/${eventoId}/zonas/${zona.id}/butacas`);
   pintarMapa(butacas);
   document.getElementById('leyenda').classList.remove('oculto');
+  document.getElementById('escenario').classList.remove('oculto');
+  document.getElementById('mapa-vacio').classList.add('oculto');
 }
 
 // Vuelve a pintar la zona abierta despues de reservar
 function refrescarZona() {
   return zonaActual ? verZona(zonaActual) : Promise.resolve();
+}
+
+function abrirZona(zona, fila) {
+  document.querySelector('#zonas .activa')?.classList.remove('activa');
+  fila.classList.add('activa');
+  verZona(zona)
+    .then(() => document.getElementById('sala').scrollIntoView({ block: 'nearest' }))
+    .catch((error) => mostrarMensaje(document.getElementById('mensaje'), error.message, 'error'));
 }
 
 function filaZona(zona) {
@@ -46,25 +56,32 @@ function filaZona(zona) {
   const accion = crear('td');
   const boton = crear('button', 'boton secundario', 'Ver butacas');
   boton.type = 'button';
-  boton.addEventListener('click', () => {
-    verZona(zona).catch((error) =>
-      mostrarMensaje(document.getElementById('mensaje'), error.message, 'error'),
-    );
-  });
+  boton.addEventListener('click', () => abrirZona(zona, fila));
   accion.append(boton);
   fila.append(accion);
   return fila;
+}
+
+function pintarCabecera(evento) {
+  document.title = `${evento.nombre} | PVEM`;
+  document.getElementById('nombre').textContent = evento.nombre;
+  document
+    .getElementById('detalle')
+    .replaceChildren(
+      datoConIcono('li', 'lugar', `${evento.recinto} · ${evento.ciudad}`),
+      datoConIcono('li', 'reloj', formatearFecha(evento.fechaEvento)),
+      datoConIcono('li', 'butaca', `Máximo ${evento.maxButacasComprador} butacas por comprador`),
+    );
+  const cabecera = document.getElementById('cabecera');
+  cabecera.classList.add(tonoEvento(evento.id));
+  cabecera.prepend(bloqueFecha(evento.fechaEvento));
 }
 
 async function cargarEvento() {
   const mensaje = document.getElementById('mensaje');
   try {
     const evento = await pedir(`/api/v1/eventos/${encodeURIComponent(eventoId)}`);
-    document.title = `${evento.nombre} | PVEM`;
-    document.getElementById('nombre').textContent = evento.nombre;
-    document.getElementById('detalle').textContent =
-      `${evento.recinto} · ${evento.ciudad} · ${formatearFecha(evento.fechaEvento)} · ` +
-      `máximo ${evento.maxButacasComprador} butacas por comprador`;
+    pintarCabecera(evento);
     document.getElementById('zonas').replaceChildren(...evento.zonas.map(filaZona));
   } catch (error) {
     mostrarMensaje(mensaje, error.message, 'error');

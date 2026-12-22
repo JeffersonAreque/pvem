@@ -45,20 +45,22 @@ async function reservarButaca(butaca) {
 async function pintarReservas() {
   const { reservas, totalCentimos } = await pedir(`/api/v1/reservas?eventoId=${eventoId}`);
   compra.propias = new Set(reservas.map((reserva) => reserva.butacaId));
-  const lista = reservas.map((reserva) =>
-    crear(
-      'li',
-      '',
-      `${reserva.zona} ${reserva.codigo} · ${formatearSoles(reserva.precioCentimos)}`,
-    ),
-  );
+  const lista = reservas.map(filaReserva);
   document.getElementById('lista-reservas').replaceChildren(...lista);
   document.getElementById('total-reservas').textContent = formatearSoles(totalCentimos);
   document.getElementById('ir-pagar').href = `/pago.html?evento=${encodeURIComponent(eventoId)}`;
   document.getElementById('mis-reservas').classList.toggle('oculto', reservas.length === 0);
 }
 
+function pintarPosicion(estado) {
+  const posicion = document.getElementById('posicion-cola');
+  posicion.textContent = estado.admitido ? '' : estado.posicion;
+  posicion.classList.toggle('oculto', estado.admitido);
+  document.getElementById('compra').classList.toggle('admitida', estado.admitido);
+}
+
 function pintarCola(estado) {
+  pintarPosicion(estado);
   const texto = document.getElementById('estado-cola');
   compra.admitido = estado.admitido;
   if (estado.admitido) {

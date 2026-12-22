@@ -4,53 +4,87 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Evento | PVEM</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
   </head>
   <body>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
+      <a class="marca" href="/"
+        ><img class="logo" src="/img/logo.svg" alt="" width="36" height="36" />PVEM<span
+          >Venta de entradas</span
+        ></a
+      >
       <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
     </header>
-    <main>
-      <p><a href="/">&larr; Volver a los eventos</a></p>
-      <h1 id="nombre">Cargando evento…</h1>
-      <p class="subtitulo" id="detalle"></p>
+    <main class="contenido">
+      <p class="volver"><a href="/">&larr; Volver a los eventos</a></p>
+      <div class="tarjeta cabecera-evento" id="cabecera">
+        <div>
+          <h1 id="nombre">Cargando evento…</h1>
+          <ul class="datos" id="detalle"></ul>
+        </div>
+      </div>
       <p id="mensaje" class="oculto" role="status"></p>
-      <table>
-        <thead>
-          <tr>
-            <th>Zona</th>
-            <th>Precio</th>
-            <th>Butacas disponibles</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="zonas"></tbody>
-      </table>
-      <section class="compra" id="compra">
-        <h2>Comprar entradas</h2>
-        <p class="aviso" id="estado-cola">
-          Para reservar butacas entra a la sala de espera. Te avisaremos cuando sea tu turno.
-        </p>
-        <button class="boton" type="button" id="entrar-cola">Entrar a la venta</button>
-      </section>
-      <section>
-        <h2 id="titulo-mapa">Butacas de la zona</h2>
-        <ul class="leyenda oculto" id="leyenda">
-          <li><span class="butaca"></span>Disponible</li>
-          <li><span class="butaca propia"></span>Tu reserva</li>
-          <li><span class="butaca reservada"></span>Reservada</li>
-          <li><span class="butaca vendida"></span>Vendida</li>
-        </ul>
-        <div class="mapa oculto" id="mapa"></div>
-      </section>
-      <section class="oculto" id="mis-reservas">
-        <h2>Tus reservas</h2>
-        <ul class="lista" id="lista-reservas"></ul>
-        <p class="total">Total: <strong id="total-reservas"></strong></p>
-        <a class="boton" id="ir-pagar" href="#">Ir a pagar</a>
-      </section>
+      <div class="compra-rejilla">
+        <section class="tarjeta">
+          <h2>Zonas y precios</h2>
+          <div class="tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Zona</th>
+                  <th>Precio</th>
+                  <th>Butacas disponibles</th>
+                  <th><span class="solo-lector">Acción</span></th>
+                </tr>
+              </thead>
+              <tbody id="zonas"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="tarjeta compra" id="compra">
+          <h2>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#fila"></use></svg
+            >Comprar entradas
+          </h2>
+          <p class="posicion oculto" id="posicion-cola" aria-hidden="true"></p>
+          <p class="aviso" id="estado-cola" aria-live="polite">
+            Para reservar butacas entra a la sala de espera. Te avisaremos cuando sea tu turno.
+          </p>
+          <button class="boton" type="button" id="entrar-cola">Entrar a la venta</button>
+        </section>
+        <section class="tarjeta" id="sala">
+          <h2 id="titulo-mapa">Butacas de la zona</h2>
+          <p class="vacio" id="mapa-vacio">
+            Elige una zona de la tabla para ver su mapa de butacas.
+          </p>
+          <ul class="leyenda oculto" id="leyenda">
+            <li><span class="butaca"></span>Disponible</li>
+            <li><span class="butaca propia"></span>Tu reserva</li>
+            <li><span class="butaca reservada"></span>Reservada</li>
+            <li><span class="butaca vendida"></span>Vendida</li>
+          </ul>
+          <div class="escenario oculto" id="escenario">ESCENARIO</div>
+          <div class="mapa oculto" id="mapa"></div>
+        </section>
+        <section class="tarjeta reservas oculto" id="mis-reservas">
+          <h2>
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#boleto"></use></svg>Tus
+            reservas
+          </h2>
+          <ul class="lista" id="lista-reservas"></ul>
+          <p class="total"><span>Total</span> <strong id="total-reservas"></strong></p>
+          <p class="nota">
+            <svg class="icono" aria-hidden="true"><use href="/img/iconos.svg#reloj"></use></svg>Tu
+            reserva dura 10 minutos
+          </p>
+          <a class="boton" id="ir-pagar" href="#">Ir a pagar</a>
+        </section>
+      </div>
     </main>
+    <footer class="pie">
+      <p>PVEM · Venta de entradas. Prototipo académico con pagos simulados.</p>
+    </footer>
     <script src="/js/comun.js"></script>
     <script src="/js/compra.js"></script>
     <script src="/js/evento.js"></script>
