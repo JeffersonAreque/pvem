@@ -4,31 +4,41 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Administración | PVEM</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
   </head>
   <body>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
+      <a class="marca" href="/"
+        ><img class="logo" src="/img/logo.svg" alt="" width="36" height="36" />PVEM<span
+          >Venta de entradas</span
+        ></a
+      >
       <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
     </header>
-    <main>
+    <main class="contenido">
       <div id="panel" class="oculto">
         <h1>Administración</h1>
         <p class="subtitulo">Configura eventos, aforos y zonas, y controla su publicación.</p>
         <p id="mensaje" class="oculto" role="status"></p>
-        <table>
-          <thead>
-            <tr>
-              <th>Evento</th>
-              <th>Recinto</th>
-              <th>Fecha</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="eventos"></tbody>
-        </table>
-        <section>
+        <section class="tarjeta">
+          <h2>Eventos</h2>
+          <div class="tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th>Recinto</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                  <th><span class="solo-lector">Acción</span></th>
+                </tr>
+              </thead>
+              <tbody id="eventos"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="tarjeta">
           <h2>Nuevo evento</h2>
           <form class="formulario ancho" id="nuevo-evento">
             <input type="hidden" name="_csrf" class="token-csrf" />
@@ -80,6 +90,9 @@
         </section>
       </div>
     </main>
+    <footer class="pie">
+      <p>PVEM · Venta de entradas. Prototipo académico con pagos simulados.</p>
+    </footer>
     <script src="/js/comun.js"></script>
     <script src="/js/administracion.js"></script>
   </body>

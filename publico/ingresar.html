@@ -4,26 +4,37 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ingresar | PVEM</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
   </head>
   <body>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
+      <a class="marca" href="/"
+        ><img class="logo" src="/img/logo.svg" alt="" width="36" height="36" />PVEM<span
+          >Venta de entradas</span
+        ></a
+      >
       <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
     </header>
-    <main>
-      <h1>Ingresar</h1>
-      <p class="subtitulo">Accede con tu correo y clave.</p>
-      <p id="mensaje" class="oculto" role="status"></p>
-      <form class="formulario" id="formulario">
-        <input type="hidden" name="_csrf" class="token-csrf" />
-        <label>Correo<input type="email" name="correo" autocomplete="username" required /></label>
-        <label
-          >Clave<input type="password" name="clave" autocomplete="current-password" required
-        /></label>
-        <button class="boton" type="submit">Ingresar</button>
-      </form>
+    <main class="contenido">
+      <div class="tarjeta acceso">
+        <img src="/img/logo.svg" alt="" width="56" height="56" />
+        <h1>Ingresar</h1>
+        <p class="subtitulo">Accede con tu correo y clave.</p>
+        <p id="mensaje" class="oculto" role="status"></p>
+        <form class="formulario" id="formulario">
+          <input type="hidden" name="_csrf" class="token-csrf" />
+          <label>Correo<input type="email" name="correo" autocomplete="username" required /></label>
+          <label
+            >Clave<input type="password" name="clave" autocomplete="current-password" required
+          /></label>
+          <button class="boton" type="submit">Ingresar</button>
+        </form>
+      </div>
     </main>
+    <footer class="pie">
+      <p>PVEM · Venta de entradas. Prototipo académico con pagos simulados.</p>
+    </footer>
     <script src="/js/comun.js"></script>
     <script src="/js/ingresar.js"></script>
   </body>
