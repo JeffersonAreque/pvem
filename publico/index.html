@@ -1,22 +1,251 @@
 <!doctype html>
+<!--
+  Portada adaptada de ONDO, plantilla de 8B: https://8b.com/templates/ondo/
+  Source: https://github.com/8bsite/event-website-template
+  Copyright (c) 2026 8B (https://8b.com/). MIT License: free for any use; the only condition is to keep this notice.
+  Fotos: licencia de Unsplash. Tipografia: Hanken Grotesk (OFL). Autores en docs/rediseno/CREDITOS.md.
+-->
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Eventos | PVEM</title>
+    <title>Eventos | Aforo</title>
+    <meta
+      name="description"
+      content="Entradas para el Festival Rock Andino 2027 y otros eventos masivos, con sala de espera y butaca reservada por 10 minutos."
+    />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
+    <link rel="stylesheet" href="/css/portada.css" />
   </head>
-  <body>
+  <body class="portada">
+    <a class="saltar" href="#eventos-venta">Ir a los eventos</a>
     <header class="encabezado">
-      <a class="marca" href="/">PVEM<span>Venta de entradas</span></a>
-      <nav class="sesion" id="sesion"><a href="/ingresar.html">Ingresar</a></nav>
+      <a class="marca" href="/"
+        ><img src="/img/favicon.svg" alt="" width="32" height="32" />Aforo</a
+      >
+      <nav class="secciones" aria-label="Secciones">
+        <a href="#eventos-venta">Eventos</a>
+        <a href="#zonas">Zonas</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <nav class="sesion" id="sesion" aria-label="Cuenta">
+        <a href="/ingresar.html">Ingresar</a>
+      </nav>
     </header>
     <main>
-      <h1>Eventos a la venta</h1>
-      <p class="subtitulo">Elige un evento para ver sus zonas, precios y butacas disponibles.</p>
-      <p id="mensaje" class="oculto" role="status"></p>
-      <div class="rejilla" id="eventos"></div>
+      <section class="lamina apertura" aria-labelledby="titulo-festival">
+        <div class="apertura-escena">
+          <picture>
+            <source
+              media="(max-width: 48rem)"
+              srcset="/img/portada-movil.webp"
+              width="780"
+              height="1340"
+            />
+            <img
+              class="apertura-foto"
+              src="/img/portada.webp"
+              alt="Público con los brazos en alto frente a un escenario iluminado de rojo"
+              width="1920"
+              height="1200"
+              fetchpriority="high"
+            />
+          </picture>
+          <div class="apertura-sombra"></div>
+        </div>
+        <div class="apertura-uno">
+          <div class="apertura-datos">
+            <dl>
+              <div>
+                <dt>Fecha</dt>
+                <dd>20 de marzo de 2027, 20:00 h</dd>
+              </div>
+              <div>
+                <dt>Recinto</dt>
+                <dd>Estadio Nacional, Lima</dd>
+              </div>
+            </dl>
+            <p>
+              Festival Rock Andino 2027: cuatro zonas, butacas numeradas y una sala de espera que
+              respeta el orden de llegada.
+            </p>
+          </div>
+          <h1 class="apertura-titulo" id="titulo-festival">
+            <span>Rock</span> <span>Andino</span>
+          </h1>
+          <div class="apertura-accion">
+            <a class="boton claro" id="comprar-festival" href="#eventos-venta">Comprar entradas</a>
+            <a class="boton secundario" href="#zonas">Ver las zonas</a>
+            <p>Hasta 4 butacas por comprador. Desde S/ 90.00.</p>
+          </div>
+        </div>
+        <div class="apertura-dos">
+          <svg class="velo" aria-hidden="true" focusable="false">
+            <defs>
+              <mask id="ventanas" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+                <rect width="100%" height="100%" fill="#fff" />
+                <circle class="ventana" />
+                <circle class="ventana" />
+                <circle class="ventana" />
+                <circle class="ventana" />
+                <circle class="ventana" />
+                <circle class="ventana" />
+                <rect class="velo-tapa" width="100%" height="50%" />
+              </mask>
+            </defs>
+            <rect class="velo-color" width="100%" height="100%" mask="url(#ventanas)" />
+          </svg>
+          <div class="apertura-pasos">
+            <h2 class="titular">Tu entrada<br />en seis pasos</h2>
+            <p>
+              El orden es el mismo para todos: entras a la fila, esperas tu turno y recién entonces
+              eliges butaca.
+            </p>
+          </div>
+          <ol class="anillos">
+            <li><strong>Evento</strong><span>Elige fecha y zona</span></li>
+            <li><strong>Espera</strong><span>Mira tu posición</span></li>
+            <li><strong>Butacas</strong><span>Máximo 4</span></li>
+            <li><strong>10 min</strong><span>Dura la reserva</span></li>
+            <li><strong>Pago</strong><span>En soles</span></li>
+            <li><strong>QR</strong><span>Uno por entrada</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lamina cartel" id="eventos-venta" aria-labelledby="titulo-eventos">
+        <div class="cabecera">
+          <h2 class="titular" id="titulo-eventos">Eventos a la venta</h2>
+          <p>Elige un evento para ver sus zonas, precios y butacas disponibles.</p>
+        </div>
+        <p id="mensaje" class="oculto" role="status"></p>
+        <div id="eventos"></div>
+      </section>
+
+      <section class="lamina zonas" id="zonas" aria-labelledby="titulo-zonas">
+        <div class="cabecera">
+          <h2 class="titular" id="titulo-zonas">Un estadio, cuatro zonas</h2>
+          <p>Cada zona rodea un lado del campo y tiene su propio precio y su propio mapa.</p>
+        </div>
+        <div class="zonas-rejilla">
+          <div class="plano-columna">
+            <div
+              class="plano"
+              role="img"
+              aria-label="Plano del estadio: Norte arriba, Occidente a la izquierda, Oriente a la derecha y Sur abajo"
+            >
+              <div class="plano-mapa">
+                <span class="campo-juego">Campo</span>
+                <figure class="tribuna">
+                  <img
+                    src="/img/publico-1-mini.webp"
+                    alt=""
+                    width="560"
+                    height="560"
+                    loading="lazy"
+                  />
+                  <figcaption class="insignia">Occidente</figcaption>
+                </figure>
+                <figure class="tribuna">
+                  <img
+                    src="/img/publico-2-mini.webp"
+                    alt=""
+                    width="560"
+                    height="560"
+                    loading="lazy"
+                  />
+                  <figcaption class="insignia">Oriente</figcaption>
+                </figure>
+                <figure class="tribuna">
+                  <img
+                    src="/img/publico-3-mini.webp"
+                    alt=""
+                    width="560"
+                    height="560"
+                    loading="lazy"
+                  />
+                  <figcaption class="insignia">Norte</figcaption>
+                </figure>
+                <figure class="tribuna">
+                  <img
+                    src="/img/publico-4-mini.webp"
+                    alt=""
+                    width="560"
+                    height="560"
+                    loading="lazy"
+                  />
+                  <figcaption class="insignia">Sur</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+          <ol class="zonas-lista">
+            <li>
+              <h3>Occidente</h3>
+              <p class="insignia oculto" data-precio-zona="Occidente"></p>
+              <p>Tribuna lateral del lado oeste, la de mayor precio del festival.</p>
+            </li>
+            <li>
+              <h3>Oriente</h3>
+              <p class="insignia oculto" data-precio-zona="Oriente"></p>
+              <p>Tribuna lateral del lado este, frente a Occidente.</p>
+            </li>
+            <li>
+              <h3>Norte</h3>
+              <p class="insignia oculto" data-precio-zona="Norte"></p>
+              <p>Tribuna detrás del extremo norte del campo.</p>
+            </li>
+            <li>
+              <h3>Sur</h3>
+              <p class="insignia oculto" data-precio-zona="Sur"></p>
+              <p>Tribuna del extremo sur, al mismo precio que Norte.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lamina preguntas" id="preguntas" aria-labelledby="titulo-preguntas">
+        <h2 class="titular" id="titulo-preguntas">Antes de comprar</h2>
+        <div>
+          <details>
+            <summary>¿Cómo funciona la sala de espera?</summary>
+            <p>
+              Ingresas con tu cuenta y entras a la venta del evento. Si hay cupo, pasas de
+              inmediato; si no, ves tu posición y se actualiza sola hasta que sea tu turno.
+            </p>
+          </details>
+          <details>
+            <summary>¿Cuántas butacas puedo comprar?</summary>
+            <p>
+              Hasta 4 por comprador en el Festival Rock Andino 2027. Cada evento muestra su propio
+              máximo.
+            </p>
+          </details>
+          <details>
+            <summary>¿Qué pasa si no pago a tiempo?</summary>
+            <p>
+              Cada butaca queda reservada a tu nombre por 10 minutos. Al vencer vuelve a estar
+              disponible para los demás.
+            </p>
+          </details>
+          <details>
+            <summary>¿Cómo recibo mis entradas?</summary>
+            <p>
+              Al confirmarse el pago se emite un código QR por butaca. Los encuentras siempre en Mis
+              entradas.
+            </p>
+          </details>
+        </div>
+      </section>
     </main>
+    <footer class="lamina cierre">
+      <p class="cierre-marca" aria-hidden="true">Aforo</p>
+      <div class="pie">
+        <span>Aforo, venta de entradas. Prototipo académico PVEM.</span>
+        <span>Diseño basado en <a href="https://8b.com/">8B</a> y Reservita</span>
+      </div>
+    </footer>
     <script src="/js/comun.js"></script>
     <script src="/js/inicio.js"></script>
   </body>
