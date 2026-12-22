@@ -63,7 +63,7 @@ function filaZona(zona) {
 }
 
 function pintarCabecera(evento) {
-  document.title = `${evento.nombre} | PVEM`;
+  document.title = `Aforo · ${evento.nombre}`;
   document.getElementById('nombre').textContent = evento.nombre;
   document
     .getElementById('detalle')
