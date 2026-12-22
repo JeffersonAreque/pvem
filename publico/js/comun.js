@@ -93,9 +93,35 @@ function bloqueFecha(texto) {
   return bloque;
 }
 
-// Cada evento conserva su color en la portada y en su pagina
-function tonoEvento(eventoId) {
-  return `tono-${Number(eventoId) % 8}`;
+// Ilustracion por nombre: el id de un evento cambia de una base a otra
+const ARTES = {
+  'Festival Rock Andino 2027': 'rock',
+  'Final de la Liga Nacional de Voleibol': 'voleibol',
+  'Clásico del Sur: Melgar contra Cienciano': 'clasico',
+  'Noche de Cumbia Amazónica': 'cumbia',
+  'El Lago de los Cisnes · Ballet Nacional': 'ballet',
+  'Gran Noche de Stand-up': 'standup',
+  'Superclásico del Fútbol Peruano': 'futbol',
+  'Gala de Marinera Norteña': 'marinera',
+  'La Casa de Bernarda Alba': 'teatro',
+  'Festival Amazónico de Música': 'amazonia',
+  'Noche de Salsa del Callao': 'salsa',
+  'Concierto Sinfónico de Fiestas Patrias': 'sinfonico',
+};
+
+// Los eventos creados desde el panel toman una ilustracion segun el largo de su nombre
+function arteEvento(nombre) {
+  const disponibles = Object.values(ARTES);
+  const imagen = crear('img', 'arte');
+  imagen.src = `/img/arte/${ARTES[nombre] ?? disponibles[nombre.length % disponibles.length]}.svg`;
+  imagen.alt = '';
+  return imagen;
+}
+
+function precioDesde(centimos) {
+  const precio = crear('p', 'precio', 'Desde ');
+  precio.append(crear('strong', '', formatearSoles(centimos)));
+  return precio;
 }
 
 function filaReserva(reserva) {

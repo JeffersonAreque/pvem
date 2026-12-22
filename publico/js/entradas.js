@@ -29,7 +29,7 @@ function tarjetaEntrada(entrada) {
   qr.height = 160;
   const talon = crear('div', 'talon');
   talon.append(qr, crear('span', 'estado publicado', 'Confirmada'));
-  tarjeta.append(detalleEntrada(entrada), talon);
+  tarjeta.append(arteEvento(entrada.evento), detalleEntrada(entrada), talon);
   return tarjeta;
 }
 

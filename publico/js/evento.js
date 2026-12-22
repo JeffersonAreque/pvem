@@ -73,8 +73,7 @@ function pintarCabecera(evento) {
       datoConIcono('li', 'butaca', `Máximo ${evento.maxButacasComprador} butacas por comprador`),
     );
   const cabecera = document.getElementById('cabecera');
-  cabecera.classList.add(tonoEvento(evento.id));
-  cabecera.prepend(bloqueFecha(evento.fechaEvento));
+  cabecera.prepend(arteEvento(evento.nombre), bloqueFecha(evento.fechaEvento));
 }
 
 async function cargarEvento() {

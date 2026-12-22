@@ -1,24 +1,25 @@
 :root {
-  --noche: #0b1b3a;
-  --principal: #2563eb;
-  --principal-oscuro: #1d4ed8;
-  --principal-suave: #eff6ff;
-  --exito: #16a34a;
-  --exito-oscuro: #166534;
-  --exito-suave: #dcfce7;
+  color-scheme: dark;
+  --fondo: #0b1020;
+  --panel: #141a2e;
+  --panel-alto: #1b2340;
+  --borde: #232b45;
+  --borde-campo: #6b7797;
+  --texto: #e8ecf5;
+  --secundario: #9aa4bf;
+  --principal: #f43f5e;
+  --principal-claro: #fb7185;
+  /* Blanco sobre la marca da 3,7:1; el texto oscuro llega a 5:1 */
+  --sobre-marca: #0b1020;
+  --exito: #22c55e;
+  --exito-texto: #86efac;
+  --exito-suave: #0f2e22;
+  --error-texto: #fda4af;
+  --error-suave: #3b1220;
   --reservada: #f59e0b;
-  --vendida: #cbd5e1;
-  --error: #b91c1c;
-  --error-suave: #fee2e2;
-  --fondo: #f6f7fb;
-  --texto: #0f172a;
-  --secundario: #64748b;
-  /* El secundario sobre el fondo gris no llega a 4,5:1; ahi se usa este tono */
-  --secundario-fondo: #475569;
-  --borde: #e2e8f0;
-  --borde-campo: #7c8ba1;
+  --vendida: #3a4256;
   --radio: 12px;
-  --sombra: 0 1px 2px rgb(15 23 42 / 5%), 0 4px 14px rgb(15 23 42 / 6%);
+  --sombra: 0 8px 24px rgb(0 0 0 / 28%);
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   color: var(--texto);
@@ -39,8 +40,11 @@ main {
 a {
   color: var(--principal);
 }
+a:hover {
+  color: var(--principal-claro);
+}
 :focus-visible {
-  outline: 3px solid var(--principal);
+  outline: 3px solid #fff;
   outline-offset: 2px;
 }
 h1,
@@ -62,10 +66,11 @@ h2 {
   padding: 2rem 1.5rem 3.5rem;
 }
 .titulo-seccion {
-  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.6rem;
 }
 .subtitulo {
-  color: var(--secundario-fondo);
+  color: var(--secundario);
   margin: 0.25rem 0 1.5rem;
 }
 .icono {
@@ -83,8 +88,8 @@ h2 {
 
 /* Encabezado y pie */
 .encabezado {
-  background: var(--noche);
-  color: #fff;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--borde);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -92,12 +97,8 @@ h2 {
   padding: 0.8rem max(1.5rem, calc((100% - 1132px) / 2));
 }
 .encabezado a {
-  color: #fff;
+  color: var(--texto);
   text-decoration: none;
-}
-.encabezado :focus-visible,
-.franja :focus-visible {
-  outline-color: #93c5fd;
 }
 .marca {
   display: flex;
@@ -112,7 +113,7 @@ h2 {
 .marca span {
   font-weight: 400;
   font-size: 0.9rem;
-  color: #cbd5e1;
+  color: var(--secundario);
 }
 .sesion {
   display: flex;
@@ -121,7 +122,7 @@ h2 {
   font-size: 0.95rem;
 }
 .sesion span {
-  color: #cbd5e1;
+  color: var(--secundario);
   margin-right: 0.5rem;
 }
 .sesion a {
@@ -129,15 +130,30 @@ h2 {
   border-radius: 8px;
 }
 .sesion a:hover {
-  background: rgb(255 255 255 / 12%);
+  background: var(--panel-alto);
 }
 .pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
   border-top: 1px solid var(--borde);
-  background: #fff;
   color: var(--secundario);
-  font-size: 0.88rem;
-  text-align: center;
-  padding: 1.1rem 1.5rem;
+  font-size: 0.9rem;
+  padding: 1.75rem max(1.5rem, calc((100% - 1132px) / 2));
+}
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.legal a {
+  color: var(--secundario);
+  text-decoration: none;
+}
+.legal a:hover {
+  color: var(--texto);
+  text-decoration: underline;
 }
 .pie p {
   margin: 0;
@@ -145,7 +161,7 @@ h2 {
 
 /* Componentes */
 .tarjeta {
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra);
@@ -181,7 +197,7 @@ h2 {
   border: 1px solid var(--principal);
   border-radius: 10px;
   background: var(--principal);
-  color: #fff;
+  color: var(--sobre-marca);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -190,19 +206,23 @@ h2 {
   transition: background-color 0.15s;
 }
 .boton:hover {
-  background: var(--principal-oscuro);
-  border-color: var(--principal-oscuro);
+  background: var(--principal-claro);
+  border-color: var(--principal-claro);
+  color: var(--sobre-marca);
 }
 .boton.secundario {
   min-height: 40px;
   padding: 0.4rem 1rem;
-  background: #fff;
-  color: var(--principal-oscuro);
+  border-color: var(--borde-campo);
+  background: transparent;
+  color: var(--texto);
   font-size: 0.92rem;
   white-space: nowrap;
 }
 .boton.secundario:hover {
-  background: var(--principal-suave);
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-marca);
 }
 .boton:disabled {
   opacity: 0.55;
@@ -213,8 +233,8 @@ h2 {
   white-space: nowrap;
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: var(--secundario-fondo);
+  background: var(--panel-alto);
+  color: var(--texto);
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -223,11 +243,11 @@ h2 {
 }
 .estado.publicado {
   background: var(--exito-suave);
-  color: var(--exito-oscuro);
+  color: var(--exito-texto);
 }
 .estado.cerrado {
   background: var(--error-suave);
-  color: var(--error);
+  color: var(--error-texto);
 }
 .mensaje {
   position: sticky;
@@ -241,11 +261,11 @@ h2 {
 }
 .mensaje.error {
   background: var(--error-suave);
-  color: var(--error);
+  color: var(--error-texto);
 }
 .mensaje.exito {
   background: var(--exito-suave);
-  color: var(--exito-oscuro);
+  color: var(--exito-texto);
 }
 .nota {
   display: flex;
@@ -254,14 +274,14 @@ h2 {
   margin: 1rem 0 0;
   padding: 0.7rem 0.9rem;
   border-radius: 8px;
-  background: #fef3c7;
-  color: #78350f;
+  background: #33250b;
+  color: #fcd34d;
   font-size: 0.92rem;
 }
 .nota.neutra {
   margin: 0;
-  background: #f1f5f9;
-  color: var(--secundario-fondo);
+  background: var(--panel-alto);
+  color: var(--texto);
 }
 .nota .icono {
   margin-top: 0.1em;
@@ -298,11 +318,18 @@ td:last-child {
 tbody tr:last-child td {
   border-bottom: 0;
 }
-tbody tr:hover {
-  background: #f8fafc;
-}
+tbody tr:hover,
 tbody tr.activa {
-  background: var(--principal-suave);
+  background: var(--panel-alto);
+}
+
+#zonas td:nth-child(2) {
+  color: var(--principal);
+  font-weight: 600;
+  white-space: nowrap;
+}
+#zonas tr:is(.activa, :hover) td:nth-child(2) {
+  color: var(--principal-claro);
 }
 
 /* Formularios */
@@ -326,7 +353,7 @@ input {
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--borde-campo);
   border-radius: 8px;
-  background: #fff;
+  background: var(--fondo);
   color: var(--texto);
   font: inherit;
   font-weight: 400;
@@ -340,116 +367,142 @@ input:focus-visible {
 }
 
 /* Inicio */
-.franja {
-  background: linear-gradient(120deg, var(--noche), #16305f);
-  color: #fff;
+.destacado {
+  position: relative;
+  display: grid;
+  min-height: 440px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--borde);
 }
-.franja-interior {
+.arte {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.destacado .arte,
+.cabecera-evento .arte {
+  position: absolute;
+  inset: 0;
+}
+.destacado::after,
+.cabecera-evento::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--fondo) 12%,
+    rgb(11 16 32 / 82%) 48%,
+    rgb(11 16 32 / 15%)
+  );
+}
+.cabecera-evento::after {
+  background: linear-gradient(
+    90deg,
+    var(--fondo) 25%,
+    rgb(11 16 32 / 88%) 65%,
+    rgb(11 16 32 / 35%)
+  );
+}
+.destacado-interior {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 2.75rem 1.5rem 3rem;
+  padding: 3rem 1.5rem;
 }
-.franja h1 {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  letter-spacing: -0.02em;
+.destacado h1 {
+  color: var(--principal-claro);
+  font-size: 0.95rem;
+  font-weight: 600;
 }
-.franja p {
-  margin: 0.6rem 0 1.5rem;
-  color: #dbe4f3;
-  font-size: 1.08rem;
+.destacado h2 {
+  max-width: 12ch;
+  margin: 0.6rem 0 1.2rem;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
-.ventajas {
+.destacado .dato {
+  color: var(--texto);
+  font-size: 1.05rem;
+}
+.destacado-compra {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.75rem;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 1.8rem;
+}
+.destacado-compra .boton {
+  min-height: 54px;
+  padding-inline: 2rem;
+  font-size: 1.08rem;
+}
+.destacado-compra .precio {
   margin: 0;
   padding: 0;
-  list-style: none;
-}
-.ventajas li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.95rem;
-}
-.ventajas .icono {
-  color: #93c5fd;
+  color: var(--texto);
 }
 .rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1.5rem;
 }
-.tono-0 {
-  --tono: #0f766e;
-}
-.tono-1 {
-  --tono: #2563eb;
-}
-.tono-2 {
-  --tono: #4338ca;
-}
-.tono-3 {
-  --tono: #0369a1;
-}
-.tono-4 {
-  --tono: #be185d;
-}
-.tono-5 {
-  --tono: #15803d;
-}
-.tono-6 {
-  --tono: #7e22ce;
-}
-.tono-7 {
-  --tono: #b45309;
-}
 .evento {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 0 1.5rem 1.5rem;
+  gap: 0.55rem;
+  padding: 0 1.35rem 1.35rem;
   overflow: hidden;
-  transition: box-shadow 0.15s;
+  transition: border-color 0.15s;
 }
 .evento:hover {
-  box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+  border-color: var(--borde-campo);
 }
 .evento h3 {
   font-size: 1.2rem;
 }
-.banda {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  height: 72px;
-  margin: 0 -1.5rem 2.2rem;
-  padding: 1rem 1.5rem 0;
-  background: var(--tono);
+.portada {
+  position: relative;
+  height: 172px;
+  margin: 0 -1.35rem 0.6rem;
 }
-.banda .icono {
-  width: 2.2rem;
-  height: 2.2rem;
-  color: rgb(255 255 255 / 45%);
+.ciudad {
+  position: absolute;
+  top: 0.9rem;
+  left: 1.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+  background: var(--fondo);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.portada .fecha {
+  position: absolute;
+  left: 1.35rem;
+  bottom: 0.9rem;
 }
 .fecha {
   flex: none;
   display: grid;
-  width: 68px;
-  padding: 0.5rem 0 0.55rem;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: var(--sombra);
+  width: 62px;
+  padding: 0.45rem 0 0.5rem;
+  border-radius: 8px;
+  background: var(--fondo);
   text-align: center;
   line-height: 1.1;
 }
 .fecha strong {
-  font-size: 1.7rem;
+  font-size: 1.6rem;
 }
 .fecha span {
-  color: var(--tono);
-  font-size: 0.85rem;
+  color: var(--principal-claro);
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
@@ -459,7 +512,7 @@ input:focus-visible {
   color: var(--secundario);
 }
 .precio strong {
-  color: var(--texto);
+  color: var(--principal);
   font-size: 1.45rem;
 }
 
@@ -475,11 +528,24 @@ input:focus-visible {
   text-decoration: underline;
 }
 .cabecera-evento {
+  position: relative;
+  min-height: 190px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 1.4rem;
   margin-bottom: 1.5rem;
-  border-top: 5px solid var(--tono, var(--principal));
+}
+.cabecera-evento > div {
+  position: relative;
+  z-index: 1;
+}
+.cabecera-evento h1 {
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  letter-spacing: -0.02em;
+}
+.cabecera-evento .dato {
+  color: var(--texto);
 }
 .datos {
   display: flex;
@@ -504,7 +570,7 @@ input:focus-visible {
 }
 .compra.admitida .aviso {
   margin: 0;
-  color: var(--exito-oscuro);
+  color: var(--exito-texto);
   font-weight: 600;
 }
 .posicion {
@@ -521,7 +587,7 @@ input:focus-visible {
 .vacio {
   margin: 0;
   padding: 2.5rem 1rem;
-  border: 1px dashed var(--vendida);
+  border: 1px dashed var(--borde-campo);
   border-radius: 10px;
   color: var(--secundario);
   text-align: center;
@@ -550,8 +616,8 @@ input:focus-visible {
   margin: 0 auto 1.4rem;
   padding: 0.6rem;
   border-radius: 8px 8px 40px 40px;
-  background: var(--noche);
-  color: #fff;
+  border: 1px solid var(--borde-campo);
+  background: var(--panel-alto);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.25em;
@@ -576,7 +642,7 @@ input:focus-visible {
   z-index: 1;
   width: 26px;
   line-height: 32px;
-  background: #fff;
+  background: var(--panel);
   color: var(--secundario);
   font-size: 0.9rem;
 }
@@ -587,10 +653,10 @@ input:focus-visible {
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid var(--exito);
+  border: 1px solid #7da7d9;
   border-radius: 8px 8px 5px 5px;
-  background: var(--exito-suave);
-  color: #14532d;
+  background: #1e3a5f;
+  color: var(--texto);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
@@ -599,26 +665,26 @@ button.butaca {
   cursor: pointer;
 }
 button.butaca:hover:enabled {
-  background: var(--exito-oscuro);
-  color: #fff;
+  background: #7da7d9;
+  color: var(--sobre-marca);
 }
 button.butaca:disabled {
   cursor: not-allowed;
 }
 .butaca.propia {
-  border-color: var(--principal-oscuro);
+  border-color: var(--principal-claro);
   background: var(--principal);
-  color: #fff;
+  color: var(--sobre-marca);
 }
 .butaca.reservada {
-  border-color: #b45309;
+  border-color: var(--reservada);
   background: var(--reservada);
-  color: #451a03;
+  color: var(--sobre-marca);
 }
 .butaca.vendida {
-  border-color: #94a3b8;
+  border-color: var(--vendida);
   background: var(--vendida);
-  color: var(--secundario-fondo);
+  color: #c3cad9;
   text-decoration: line-through;
 }
 .lista {
@@ -642,6 +708,7 @@ button.butaca:disabled {
   font-weight: 600;
 }
 .total strong {
+  color: var(--principal);
   font-size: 1.5rem;
 }
 .reservas .boton {
@@ -678,7 +745,12 @@ button.butaca:disabled {
 .boleto {
   display: flex;
   padding: 0;
-  border-left: 6px solid var(--principal);
+  overflow: hidden;
+}
+.boleto > .arte {
+  flex: none;
+  width: 84px;
+  height: auto;
 }
 .boleto-datos {
   flex: 1;
@@ -711,7 +783,7 @@ button.butaca:disabled {
   justify-content: center;
   gap: 0.6rem;
   padding: 1.1rem 1.4rem;
-  border-left: 2px dashed var(--vendida);
+  border-left: 2px dashed var(--borde-campo);
 }
 /* Muescas del corte, en los extremos de la linea punteada */
 .talon::before,
@@ -734,8 +806,10 @@ button.butaca:disabled {
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
 }
+/* El QR conserva su fondo blanco para que el lector lo reconozca */
 .qr {
   display: block;
+  border-radius: 6px;
   max-width: 100%;
 }
 
@@ -780,8 +854,11 @@ button.butaca:disabled {
   .encabezado {
     padding-inline: 1rem;
   }
-  .franja-interior {
+  .destacado-interior {
     padding: 2rem 1rem;
+  }
+  .pie {
+    padding-inline: 1rem;
   }
   .sesion a {
     padding-inline: 0.5rem;
@@ -799,9 +876,6 @@ button.butaca:disabled {
   #zonas td {
     font-size: 0.9rem;
   }
-  #zonas td:nth-child(2) {
-    white-space: nowrap;
-  }
   .tabla :is(th, td):first-child {
     padding-left: 0.2rem;
   }
@@ -818,9 +892,20 @@ button.butaca:disabled {
   .boleto {
     flex-direction: column;
   }
+  .boleto > .arte {
+    width: 100%;
+    height: 80px;
+  }
+  .destacado {
+    min-height: 400px;
+  }
+  .destacado::after,
+  .cabecera-evento::after {
+    background: linear-gradient(90deg, rgb(11 16 32 / 88%), rgb(11 16 32 / 62%));
+  }
   .talon {
     border-left: 0;
-    border-top: 2px dashed var(--vendida);
+    border-top: 2px dashed var(--borde-campo);
   }
   .talon::before,
   .talon::after {
