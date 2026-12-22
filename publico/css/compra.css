@@ -26,7 +26,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(#0d020533, #0d02058c 45%, #0d0205f2);
+  background: linear-gradient(#0d020533, #0d0205a6 45%, #0d0205f2);
 }
 .cartelera-texto {
   position: relative;
@@ -81,6 +81,13 @@
 }
 .pasos span {
   color: var(--tenue);
+}
+
+/* El aviso acompana al comprador aunque este abajo, en el mapa */
+.contenido > .mensaje {
+  position: sticky;
+  top: 4.75rem;
+  z-index: 10;
 }
 
 /* Sala de espera */
@@ -262,6 +269,12 @@
   flex: none;
   color: var(--tenue);
   text-align: center;
+}
+.fila strong:first-child {
+  position: sticky;
+  left: -0.25rem;
+  z-index: 1;
+  background: var(--panel);
 }
 .butaca {
   position: relative;
